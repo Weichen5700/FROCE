@@ -1,0 +1,208 @@
+@page "/Philosophy"
+@model RoceTool.Web.Pages.Philosophy.IndexModel
+@{
+    ViewData["Title"] = "哲學與策略";
+    var domain = Model.SelectedDomain;
+}
+
+<div class="framework-page">
+    <nav class="framework-section-links" aria-label="哲學與策略章節">
+        <strong class="framework-chapter-label">本頁章節</strong>
+        <a href="#framework-principles">我的原則</a>
+        <a href="#framework-risk-avoidance">重大風險檢查</a>
+        <a href="#framework-strategy">策略條件</a>
+        <a href="#framework-template">投資決策檢查表</a>
+        <a href="#framework-questions">四領域八問</a>
+        <a href="#framework-review">如何檢查論點</a>
+        <a href="#framework-tools">研究工具怎麼選</a>
+    </nav>
+
+    <div class="framework-content">
+    <header class="framework-hero">
+        <div>
+            <span class="framework-kicker">我的投資框架</span>
+            <h1>哲學與策略</h1>
+            <p class="framework-lead">先想清楚為什麼，<br />再研究值得投入的標的。</p>
+            <p class="framework-intro">把原則化成提問，用證據檢查答案，也為自己留下改變看法的條件。</p>
+            <a class="button button-primary" href="#framework-questions">從八問開始 <span aria-hidden="true">↓</span></a>
+        </div>
+        <aside class="framework-compass" aria-label="研究的四個步驟">
+            <p>我為什麼相信它？<br /><strong>什麼會讓我改變看法？</strong></p>
+            <ol>
+                <li><span>01</span> 釐清原則</li>
+                <li><span>02</span> 選擇領域與提問</li>
+                <li><span>03</span> 找支持與反對的證據</li>
+                <li><span>04</span> 寫下反證，再回頭檢查</li>
+            </ol>
+        </aside>
+    </header>
+
+    <section id="framework-principles" class="framework-section" aria-labelledby="framework-principles-title">
+        <div class="framework-section-heading">
+            <div><h2 id="framework-principles-title">我最重視的投資原則</h2></div>
+        </div>
+        <ol class="framework-principles">
+            <li><span aria-hidden="true">01</span><h3>從長期需求出發</h3><p>需求為什麼能持續？哪些變化會讓它減弱？</p></li>
+            <li><span aria-hidden="true">02</span><h3>確認成長的品質</h3><p>成長能否轉成獲利、現金流與可取得的價值？</p></li>
+            <li><span aria-hidden="true">03</span><h3>觀察資源如何配置</h3><p>管理者或制度，如何處理資金、風險與長期投入？</p></li>
+            <li><span aria-hidden="true">04</span><h3>辨認優勢與替代</h3><p>誰掌握瓶頸？這項優勢可能如何被取代？</p></li>
+            <li><span aria-hidden="true">05</span><h3>讓價格接受檢查</h3><p>如果未來比預期差，現在的價格還能接受嗎？</p></li>
+        </ol>
+    </section>
+
+    <section id="framework-risk-avoidance" class="framework-section" aria-labelledby="framework-risk-avoidance-title">
+        <div class="framework-section-heading">
+            <div><span class="framework-kicker">依書中第一部整理</span><h2 id="framework-risk-avoidance-title">先排除承受不起的風險</h2></div>
+            <span class="framework-badge">Avoid Big Risks</span>
+        </div>
+        <p class="framework-section-intro">《跟達爾文學投資》把避免重大風險放在投資流程的前段。以下六類是依章節內容整理的檢查方向，不是逐字引文，也不是自動買賣訊號。</p>
+        <div class="framework-tool-grid">
+            <article class="framework-tool-card"><span class="framework-badge">01｜誠信與治理</span><h3>不誠信的經營者</h3><p>留意管理者或控制者是否有可查證的欺瞞、侵害客戶／員工／股東利益或重大治理問題。傳聞與未證實指控只列待查。</p></article>
+            <article class="framework-tool-card"><span class="framework-badge">02｜翻轉型企業</span><h3>主要依賴翻轉承諾</h3><p>若投資論點要靠長期低迷的公司突然改善、重整成功或轉型成功，先要求營運與現金流出現可驗證的成果。</p></article>
+            <article class="framework-tool-card"><span class="framework-badge">03｜負債</span><h3>高負債與槓桿依賴</h3><p>檢視有息借款、利息負擔、到期安排與現金流。書中對債務採高度保守立場；總負債比含營運負債，不能單獨代表有息槓桿。</p></article>
+            <article class="framework-tool-card"><span class="framework-badge">04｜資本配置</span><h3>連續併購者</h3><p>確認成長是否仰賴一連串收購，並追蹤商譽、收購融資、整合結果與併購後資本報酬。</p></article>
+            <article class="framework-tool-card"><span class="framework-badge">05｜產業變動</span><h3>競爭結構尚未明朗</h3><p>快速變動且勝負難以預測的產業，需要更高查證要求。判斷重點是競爭格局是否未定，不是看到「科技業」就一律排除。</p></article>
+            <article class="framework-tool-card"><span class="framework-badge">06｜所有者利益</span><h3>所有者與一般股東利益未對齊</h3><p>留意政府目標、母子公司關係、複合企業結構及關係人交易是否可能偏離一般股東利益，並檢查實際資本配置與治理安排。</p></article>
+        </div>
+        <div class="framework-template-panel">
+            <h3>接到現有 ROCE 篩選的兩段流程</h3>
+            <ol>
+                <li><strong>第一段：量化初篩。</strong>沿用現有 ROCE、資料覆蓋、品質分數及歷史 ROCE 條件。ROCE 20% 是系統目前採用的門檻，不是書中規定的通用數字。</li>
+                <li><strong>第二段：風險複核。</strong>只對初篩候選公司核對上面六類風險。可由財報支持的項目先用現有資料；誠信、產業競爭格局與利益對齊等項目，需查看年報、重大訊息及可查證來源。</li>
+                <li><strong>進入估值。</strong>確認重大風險就排除；資訊不足就保留待查，不把「資料缺少」當成「沒有風險」。通過風險複核只表示進入估值與買進條件檢查。</li>
+            </ol>
+            <p class="hint">ROCE 與負債比公式先保留。負債比適合描述整體負債，不足以單獨判斷有息槓桿；若要把債務量化，還需借款、利息、到期結構與營業現金流等資料。六項原則不預設未經書本支持的數字門檻。</p>
+            <p class="framework-tool-fields">來源：<a href="https://cup.columbia.edu/book/what-i-learned-about-investing-from-darwin/9780231203487/" target="_blank" rel="noopener">Columbia University Press 書籍與章節</a>；<a href="https://fhmagazine.org/financial-history-145-spring-2023/0339007001683198759/p15" target="_blank" rel="noopener">Financial History 第一章節錄（第 15 頁）</a>、<a href="https://fhmagazine.org/financial-history-145-spring-2023/0339007001683198759/p16" target="_blank" rel="noopener">第 16 頁</a>、<a href="https://fhmagazine.org/financial-history-145-spring-2023/0339007001683198759/p17" target="_blank" rel="noopener">第 17 頁</a>。</p>
+        </div>
+    </section>
+
+    <section id="framework-strategy" class="framework-section" aria-labelledby="framework-strategy-title">
+        <div class="framework-section-heading">
+            <div><span class="framework-kicker">02 ／ 準備如何行動</span><h2 id="framework-strategy-title">策略，從自己的條件開始</h2></div>
+            <span class="framework-badge">待逐步確認</span>
+        </div>
+        <p class="framework-section-intro">哲學說明你重視什麼；策略還要考慮資金、生活與能承受的風險。以下先保留問題，尚未替你設定答案或比例。</p>
+        <dl class="framework-strategy-grid">
+            <div><dt>投資目的 <span>待定</span></dt><dd>是長期累積、現金收入，還是居住使用？希望解決什麼需求？</dd></div>
+            <div><dt>期間與資金需求 <span>待定</span></dt><dd>這筆錢何時需要用到？什麼情況下不能繼續等待？</dd></div>
+            <div><dt>可承受的風險 <span>待定</span></dt><dd>哪些損失會影響生活？什麼情況會讓自己無法持有？</dd></div>
+            <div><dt>能力圈 <span>待定</span></dt><dd>哪些領域能解釋清楚？遇到看不懂或缺證據時如何處理？</dd></div>
+            <div><dt>配置界線 <span>待定</span></dt><dd>單一標的、國家或資產最多承擔多少曝險？比例尚未設定。</dd></div>
+            <div><dt>回顧與調整 <span>待定</span></dt><dd>多久檢查一次？什麼事件需要提前重看原來的判斷？</dd></div>
+        </dl>
+    </section>
+
+    <section id="framework-template" class="framework-section" aria-labelledby="framework-template-title">
+        <div class="framework-section-heading">
+            <div><h2 id="framework-template-title">投資決策檢查表</h2></div>
+        </div>
+        <p class="framework-section-intro">每次做決策前，逐項核對既有投資原則、重大風險、資金與估值。把證據、疑點及當時的決定留在各項備註。</p>
+        <div class="framework-template-panel">
+            <a class="button button-primary" href="@Url.Content("~/downloads/investment-strategy-worksheet.docx")" download="investment-decision-checklist.docx">下載 Word 檢查表</a>
+            <span class="hint">在 Word 中勾選符合的項目，並在同列輸入備註。檔案可依標的與日期另存。</span>
+        </div>
+    </section>
+
+    <section id="framework-questions" class="framework-section" aria-labelledby="framework-questions-title">
+        <div class="framework-section-heading">
+            <div><span class="framework-kicker">03 ／ 把原則帶進不同領域</span><h2 id="framework-questions-title">同一套八問，不同的研究方式</h2></div>
+        </div>
+        <p class="framework-section-intro">選一個領域，看看問題如何轉譯。比較的是思考過程；證據、指標與判讀口徑各自定義。</p>
+
+        <nav class="framework-domains" aria-label="研究領域">
+            @foreach (var item in Model.Domains)
+            {
+                <a asp-page="/Philosophy/Index" asp-route-domain="@item.Id" asp-fragment="framework-questions"
+                   data-no-ajax aria-current="@(item.Id == domain.Id ? "page" : null)">
+                    <strong>@item.Name</strong><span>@item.Summary</span>
+                </a>
+            }
+        </nav>
+
+        <div class="framework-domain-context" data-framework-domain="@domain.Id">
+            <div><span class="framework-badge">@domain.Availability</span><h3>@domain.Name<span>的研究範圍</span></h3><p>@domain.Scope</p></div>
+            @if (domain.EntryPage is string entryPage)
+            {
+                if (entryPage.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
+                {
+                    <a class="button" href="@entryPage" data-no-ajax>@domain.EntryLabel <span aria-hidden="true">↗</span></a>
+                }
+                else
+                {
+                    <a class="button" asp-page="@entryPage">@domain.EntryLabel <span aria-hidden="true">↗</span></a>
+                }
+            }
+        </div>
+        <p class="framework-reading-note">用八問查證個別標的，將影響決策的證據寫進 <a href="#framework-template">投資決策檢查表</a>。</p>
+
+        <div class="framework-question-list">
+            @foreach (var question in domain.Questions)
+            {
+                <details class="framework-question" id="framework-@question.Id" open="@(question.Id == "Q1")">
+                    <summary>
+                        <span class="framework-question-number">@question.Id</span>
+                        <span class="framework-question-label"><strong>@question.Title</strong><span>@question.CommonPrompt</span></span>
+                        <span class="framework-question-toggle" aria-hidden="true"></span>
+                    </summary>
+                    <div class="framework-question-body">
+                        <div class="framework-domain-prompt"><h4>放到@(domain.Name)，這樣問</h4><p>@question.DomainPrompt</p></div>
+                        <div class="framework-question-evidence">
+                            <div><h4>找什麼證據</h4><p>@question.EvidenceHint</p></div>
+                            <div><h4>什麼會讓我改變看法</h4><p>@question.DisconfirmationPrompt</p></div>
+                        </div>
+                    </div>
+                </details>
+            }
+        </div>
+    </section>
+
+    <section id="framework-review" class="framework-review" aria-labelledby="framework-review-title">
+        <div>
+            <span class="framework-kicker">04 ／ 留下可以回頭檢查的判斷</span>
+            <h2 id="framework-review-title">寫下答案，也寫下自己可能錯在哪裡。</h2>
+            <p>研究一個標的時，逐問留下這五件事。支持與反對的證據一起看，缺資料就先保留未知。</p>
+        </div>
+        <ol class="framework-review-steps">
+            <li><strong>我的答案</strong><span>現在怎麼理解這個問題？</span></li>
+            <li><strong>支持的證據</strong><span>依據是什麼、哪個期間？</span></li>
+            <li><strong>反對的證據</strong><span>有什麼與原本想法相反？</span></li>
+            <li><strong>尚未知</strong><span>缺少什麼，還不能下判斷？</span></li>
+            <li><strong>反證條件</strong><span>什麼事件發生就需要重估？</span></li>
+        </ol>
+        <p class="framework-review-next">把本次決定、重估條件與下次檢視日寫進 Word 檢查表，方便回顧當時的判斷。</p>
+        <div class="framework-existing-links">
+            <a asp-page="/Stocks/Search">查詢企業資料 <span aria-hidden="true">→</span></a>
+            <a asp-page="/Finance">查看金融研究 <span aria-hidden="true">→</span></a>
+            <a asp-page="/Index">回到觀察清單 <span aria-hidden="true">→</span></a>
+        </div>
+    </section>
+
+    <section id="framework-tools" class="framework-section" aria-labelledby="framework-tools-title">
+        <div class="framework-section-heading">
+            <div><span class="framework-kicker">記得每個工具的用途</span><h2 id="framework-tools-title">研究名單，先選對入口</h2></div>
+        </div>
+        <div class="framework-tool-grid">
+            <article class="framework-tool-card">
+                <h3>策略呼應總覽</h3>
+                <p>單獨檢查整個網站功能是否對應你的投資流程，包含入口、用途與目前狀態。</p>
+                <a class="button" asp-page="/Philosophy/Alignment">開啟策略對照</a>
+            </article>
+            <article class="framework-tool-card">
+                <h3>我的持股與關注</h3>
+                <p>保存已有的持股與關注名單，依現有財報和評分設定比對 ROCE 與品質分數。</p>
+                <a class="button" asp-page="/Discover">開啟名單</a>
+            </article>
+            <article class="framework-tool-card">
+                <h3>例外研究</h3>
+                <p>手動記錄本機清單找不到的標的，例如需透過美股複委託交易的公司。可保存理由、交易管道與下次檢視日。</p>
+                <a class="button" asp-page="/ResearchQueue">開啟研究紀錄</a>
+            </article>
+            <article class="framework-tool-card">
+                <h3>ROCE 國外研究範本</h3>
+                <p>直接查看 Nalanda 案例（Berger Paints）的公開揭露，並對照《跟達爾文學投資》原則可驗證程度。</p>
+                <a class="button" asp-page="/Philosophy/NalandaRoce">開啟公開資訊頁</a>
+            </article>
+        </div>
+    </section>
+    </div>
+</div>

@@ -1,0 +1,78 @@
+@page
+@model RoceTool.Web.Pages.Finance.BanksModel
+@using BankPage = RoceTool.Web.Pages.Finance.BanksModel
+@{
+    ViewData["Title"] = "八大銀行 · 提問與分析";
+    var ranking = Model.Ranking;
+    var selected = Model.Selected;
+}
+<div class="bank-research-page">
+<section class="page-heading bank-heading">
+    <div class="breadcrumb"><a asp-page="/Finance">金融專區</a><span>／</span>銀行營運與資本</div>
+    <span class="eyebrow">BANK RESEARCH · QUESTION → EVIDENCE</span>
+    <h1>從八大銀行，練習問對問題</h1>
+    <p>先看成長與資金來源，再檢查資產品質、資本結構。每個差值都能回到原始資料。</p>
+    <a data-no-ajax asp-page="/Philosophy/Index" asp-route-domain="bank" asp-fragment="framework-questions">回到銀行股的八個提問 →</a>
+</section>
+@if (Model.Error is string error)
+{
+    <section class="panel" role="alert"><h2>銀行研究暫時無法載入</h2><p>@error</p><a asp-page="/Finance">返回金融專區</a></section>
+}
+else if (ranking is not null && selected is not null)
+{
+    <section class="panel bank-ranking-note">
+        <div><span class="eyebrow">COVERAGE & BASIS</span><h2><span class="numeric numeric-date">@ranking.RankingDate.ToString("yyyy-MM-dd")</span> 資產前八大</h2></div>
+        <p>@ranking.RankingBasis</p>
+        <p class="source-note">排名比較銀行本身，上市公司另作對應。銀行營運、金控合併財報與第三支柱資本資料各保留原範圍，不能直接拼成同一張合併報表。</p>
+        <p class="source-note"><a href="@ranking.RankingSource.Url" target="_blank" rel="noopener noreferrer">@ranking.RankingSource.Name · @ranking.RankingSource.Page ↗</a>；查核 <span class="numeric numeric-date">@(Model.VerifiedOn?.ToString("yyyy-MM-dd") ?? "未知")</span>。這是已收錄歷史資料，非即時排行。</p>
+    </section>
+    <nav class="bank-picker" aria-label="選擇銀行">
+        @foreach (var profile in Model.Banks)
+        {
+            var bank = profile.Bank;
+            <a data-no-ajax asp-page="/Finance/Banks" asp-route-bank="@bank.BankCode" asp-route-year="@Model.Year" asp-fragment="bank-analysis" aria-current="@(bank.BankCode == selected.Bank.BankCode ? "page" : null)">
+                <span class="bank-picker-rank numeric numeric-count">@bank.AssetRank.ToString("00")</span>
+                <strong>@bank.Name</strong>
+                <span>總資產 <b class="numeric numeric-amount">@((bank.RankAssetsMillion / 1_000_000m).ToString("0.00"))</b> 兆元</span>
+                <small>@(bank.StockNo is null ? "未上市銀行" : $"{bank.StockNo} {bank.StockName}")</small>
+            </a>
+        }
+    </nav>
+    <details class="panel bank-overview">
+        <summary>八家同期間比較 · @ranking.RankingDate.Year 年底</summary>
+        <p class="hint">存放款與資產品質採金管會同一申報表；CAR／CET1 採央行銀行統計。不同來源口徑不互推分子分母。</p>
+        <div class="table-wrap bank-overview-table" tabindex="0" role="region" aria-label="八大銀行期末比較，可橫向捲動">
+            <table><thead><tr><th scope="col">銀行</th><th scope="col">存款（百萬元）</th><th scope="col">放款（百萬元）</th><th scope="col">NPL（%）</th><th scope="col">覆蓋率（%）</th><th scope="col">CAR（%）</th><th scope="col">CET1（%）</th></tr></thead>
+            <tbody>@foreach (var profile in Model.Banks)
+            {
+                <tr><th scope="row">@profile.Bank.Name</th>
+                    @foreach (var metric in new[] { (Id: "deposits", Kind: "numeric-amount"), (Id: "loans", Kind: "numeric-amount"), (Id: "npl-ratio", Kind: "numeric-rate"), (Id: "npl-coverage", Kind: "numeric-rate"), (Id: "car", Kind: "numeric-rate"), (Id: "cet1-ratio", Kind: "numeric-rate") })
+                    {
+                        var value = BankPage.Value(profile, metric.Id, ranking.RankingDate.Year);
+                        <td class="numeric @metric.Kind" data-tone="@(value is "未收錄" or "未量化" ? "missing" : null)">@value</td>
+                    }
+                </tr>
+            }</tbody></table>
+        </div>
+    </details>
+    <section id="bank-analysis" class="bank-analysis-heading">
+        <div><span class="eyebrow">ASK · COMPARE · RECHECK</span><h2>@selected.Bank.Name</h2><p>@(selected.Bank.StockNo is null ? "未上市銀行，保留作產業比較。" : $"上市母公司：{selected.Bank.StockNo} {selected.Bank.StockName}；下方分析主體仍是銀行。")</p></div>
+        <form method="get" class="bank-year-form" data-no-ajax>
+            <input type="hidden" name="Bank" value="@selected.Bank.BankCode" />
+            <label for="bank-comparison-year">比較年度</label>
+            <select id="bank-comparison-year" name="Year" class="numeric numeric-date">@foreach (var year in Model.ComparisonYears) { <option value="@year" selected="@(Model.Year == year)">@year（對照 @(year - 1)）</option> }</select>
+            <button class="button" type="submit">套用</button>
+        </form>
+    </section>
+    @if (Model.SelectionNotice is string notice) { <p class="notice" role="status">@notice</p> }
+    @if (Model.HasListedCompany) { <p><a asp-page="/Finance/Details" asp-route-stockNo="@selected.Bank.StockNo">查看 @(selected.Bank.StockName) 的年度 EPS、配息與研究 →</a></p> }
+    <partial name="/Pages/Finance/_AnalysisCards.cshtml" model="Model.Cards" />
+    <p class="source-note">仍待補齊：存放款結構、平均生息資產、公司定義 NIM／信用成本率與成本效率比、母公司現金及子公司上繳。放款呆帳費用與營業費用已保留原值，尚未套用不同分母計成公司指標。</p>
+    <partial name="/Pages/Finance/_BankCapital.cshtml" model="Model" />
+    <section class="panel bank-raw-data" id="bank-evidence">
+        <div class="panel-heading"><div><span class="eyebrow">ORIGINAL OBSERVATIONS</span><h2>原始資料與口徑</h2></div><span class="source-pill">未知不補零</span></div>
+        <p class="hint">央行統計、金管會申報與銀行第三支柱分開列示；同一指標不同來源可能有差異。展開各格可核對日期、文件版本及註腳。</p>
+        <partial name="/Pages/Finance/_BankObservations.cshtml" model="selected" />
+    </section>
+}
+</div>

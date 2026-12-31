@@ -1,0 +1,46 @@
+@model DetailsModel
+@{
+    const int trendYears = 10;
+    var statements = Model.Analysis.AnnualHistory.ToDictionary(item => item.FiscalYear);
+    var lastCompletedYear = DetailsModel.ToTaipeiTime(DateTimeOffset.UtcNow).Year - 1;
+    var lastYear = Math.Max(lastCompletedYear, statements.Keys.DefaultIfEmpty(lastCompletedYear).Max());
+    var firstYear = lastYear - trendYears + 1;
+    var rows = Enumerable.Range(firstYear, trendYears).Select(year =>
+    {
+        var statement = statements.GetValueOrDefault(year);
+        return (Year: year, Statement: statement, Result: statement is null ? null : FinancialCalculator.CalculateRoce(statement));
+    }).ToArray();
+    var availableYears = rows.Count(row => row.Result?.IsSuccess == true);
+}
+<article class="panel" id="annual-roce-trend">
+    <div class="panel-heading">
+        <h2>ROCE 年度趨勢</h2>
+        <span class="source-pill" data-median-pe>本益比：載入中</span>
+    </div>
+    <p class="hint">@(firstYear)–@(lastYear) 年度，@trendYears 年中有 @availableYears 年可計算 ROCE。</p>
+    <p class="hint">年度本益比採當年最後一個交易日的官方收盤價除以全年 EPS。</p>
+    <div class="trend-chart">
+    @foreach (var row in rows)
+    {
+        var annualPrice = Model.AnnualPriceReferences.GetValueOrDefault(row.Year);
+        var pe = FinancialCalculator.CalculateStaticPe(annualPrice?.Close, row.Statement?.Eps);
+        var rocePercent = row.Result?.RocePercent;
+        <div class="trend-row">
+            <span class="numeric numeric-date">@row.Year</span>
+            <span class="pe-ratio numeric numeric-rate" data-year-pe="@(row.Statement is null ? null : (int?)row.Year)">@(pe is null ? "—" : $"{pe:N1}x")</span>
+            @if (rocePercent is decimal value)
+            {
+                var width = Math.Min(Math.Abs(value), 40m) / 40m * 100m;
+                var tooltip = DetailsModel.AnnualPriceTooltip(annualPrice, row.Statement?.Eps);
+                <div class="trend-track" aria-hidden="true"><i class="@(value < 0 ? "negative" : "")" style="width:@width.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></i></div>
+                <strong class="roce-hover numeric numeric-rate" tabindex="0" title="@tooltip" data-tooltip="@tooltip" data-annual-tooltip-year="@row.Year">@value.ToString("N2")%</strong>
+            }
+            else
+            {
+                <span></span>
+                <span class="trend-value-missing" title="@row.Result?.ErrorMessage">@(row.Statement is null ? "缺年報" : "無法計算")</span>
+            }
+        </div>
+    }
+    </div>
+</article>

@@ -6,12 +6,12 @@
 <section class="page-heading">
     <span class="eyebrow">DISCOVER</span>
     <h1>查詢上市／上櫃公司</h1>
-    <p>輸入股票代號或公司簡稱。公司清單每日自動向官方來源更新。</p>
+    <p>輸入股票代號或公司簡稱。查詢時會檢查公司清單快取，過期資料會在背景向官方來源更新。</p>
 </section>
 <div class="catalog-summary" aria-label="股票清單總數">
-    <div><strong>@Model.TotalCount.ToString("N0")</strong><span>家公司</span></div>
-    <div><span>上市</span><b>@Model.ListedCount.ToString("N0")</b></div>
-    <div><span>上櫃</span><b>@Model.OtcCount.ToString("N0")</b></div>
+    <div><strong class="numeric numeric-count">@Model.TotalCount.ToString("N0")</strong><span>家公司</span></div>
+    <div><span>上市</span><b class="numeric numeric-count">@Model.ListedCount.ToString("N0")</b></div>
+    <div><span>上櫃</span><b class="numeric numeric-count">@Model.OtcCount.ToString("N0")</b></div>
     <small>目前官方公司清單總數</small>
 </div>
 <form method="get" class="search-box">
@@ -22,7 +22,7 @@
     <div>
         <span class="eyebrow">WATCH STARTERS</span>
         <strong>重點企業</strong>
-        <small>一鍵加入觀察，系統會抓近七年完整年度資料。</small>
+        <small>一鍵加入觀察，系統會抓近十個完整年度資料。</small>
     </div>
     <div class="focus-actions">
         @foreach (var company in FocusCompanies.Default)
@@ -31,7 +31,7 @@
                 <input type="hidden" name="stockNo" value="@company.StockNo" />
                 <input type="hidden" asp-for="Query" />
                 <button class="focus-chip" type="submit">
-                    <strong>@company.StockNo</strong>
+                    <strong class="numeric numeric-id">@company.StockNo</strong>
                     <span>@company.Name</span>
                     <small>@company.Note</small>
                 </button>
@@ -52,7 +52,7 @@ else
             @foreach (var stock in Model.Results)
             {
                 <tr>
-                    <td><strong>@stock.StockNo</strong></td>
+                    <td><strong class="numeric numeric-id">@stock.StockNo</strong></td>
                     <td>@stock.Name</td>
                     <td>@(stock.Market == MarketKind.Listed ? "上市" : "上櫃")</td>
                     <td><strong>@(string.IsNullOrWhiteSpace(stock.IndustryName) ? "未分類" : stock.IndustryName)</strong></td>

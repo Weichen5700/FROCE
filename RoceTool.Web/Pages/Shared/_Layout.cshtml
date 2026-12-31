@@ -1,3 +1,20 @@
+@{
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    var currentSection = currentPage.StartsWith("/Finance", StringComparison.OrdinalIgnoreCase) ? "/Finance"
+        : currentPage.StartsWith("/Stocks/", StringComparison.OrdinalIgnoreCase) ? "/Stocks/Search"
+        : currentPage.StartsWith("/Philosophy/Alignment", StringComparison.OrdinalIgnoreCase) ? "/Philosophy/Alignment"
+        : currentPage.StartsWith("/Philosophy/NalandaRoce", StringComparison.OrdinalIgnoreCase) ? "/Philosophy/NalandaRoce"
+        : currentPage.StartsWith("/Philosophy", StringComparison.OrdinalIgnoreCase) ? "/Philosophy/Index"
+        : currentPage;
+    var navigation = new[] {
+        (Page: "/Philosophy/Index", Label: "哲學與策略"), (Page: "/Index", Label: "觀察清單"),
+        (Page: "/Philosophy/Alignment", Label: "策略呼應"),
+        (Page: "/Stocks/Search", Label: "查詢股票"), (Page: "/Discover", Label: "我的持股與關注"),
+        (Page: "/ResearchQueue", Label: "例外研究"), (Page: "/Screen", Label: "高品質篩選"),
+        (Page: "/Finance", Label: "金融專區"), (Page: "/Settings", Label: "評分設定"),
+        (Page: "/Data", Label: "資料管理")
+    };
+}
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -7,24 +24,21 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+<a class="skip-link" href="#main-content">跳到主要內容</a>
 <header class="topbar">
     <a class="brand" asp-page="/Index">
         <span class="brand-mark">R</span>
         <span><strong>ROCE 觀察站</strong><small>台股資本效率筆記</small></span>
     </a>
     <nav aria-label="主要導覽">
-        <a asp-page="/Index">觀察清單</a>
-        <a asp-page="/Stocks/Search">查詢股票</a>
-        <a asp-page="/Discover">外部名單驗證</a>
-        <a asp-page="/ResearchQueue">例外研究</a>
-        <a asp-page="/Screen">高品質篩選</a>
-        <a asp-page="/Finance">金融專區</a>
-        <a asp-page="/Settings">評分設定</a>
-        <a asp-page="/Data">資料管理</a>
+        @foreach (var item in navigation)
+        {
+            <a asp-page="@item.Page" data-nav-section="@item.Page" aria-current="@(item.Page == currentSection ? "page" : null)">@item.Label</a>
+        }
     </nav>
 </header>
 <div id="page-navigation-status" class="page-navigation-status" role="status" aria-live="polite" hidden>正在載入頁面…</div>
-<main class="shell">
+<main class="shell" id="main-content" tabindex="-1">
     @if (TempData["Message"] is string message)
     {
         <div class="notice">@message</div>
@@ -36,7 +50,7 @@
     @RenderBody()
 </main>
 <footer>
-    <span>資料來自證交所、櫃買中心與公開資訊觀測站</span>
+    <span>資料來自證交所、櫃買中心、公開資訊觀測站、央行與銀行官方揭露</span>
     <span>僅供研究，不構成投資建議</span>
 </footer>
 <script src="~/js/site.js" asp-append-version="true"></script>

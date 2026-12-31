@@ -27,6 +27,11 @@ public sealed class FinanceResearchCompany
 
 public sealed class FinanceResearchObservation
 {
+    // Optional identifiers keep legacy curated observations readable.
+    public string MetricId { get; set; } = "";
+    public string PeriodType { get; set; } = "";
+    // Explicitly reviewed same-definition series; source versions remain intact.
+    public string ComparisonSeries { get; set; } = "";
     public string Category { get; set; } = "";
     public string Period { get; set; } = "";
     public string Metric { get; set; } = "";

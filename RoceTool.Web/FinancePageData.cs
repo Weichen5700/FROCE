@@ -8,11 +8,27 @@ namespace RoceTool.Web.Pages;
 public static class FinancePageData
 {
     public const string IndustryCode = "17";
+    public const string AllFinanceCompaniesFilter = "all";
+    public const string BankResearchCompaniesFilter = "bank-research";
     public const decimal TargetYieldPercent = 5m;
     public static DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow.AddHours(8));
 
     public static IQueryable<Stock> Companies(RoceDbContext db) => db.Stocks.AsNoTracking()
         .Where(x => x.StatementKind == StatementKind.Financial && x.IsSupported && x.IndustryCode == IndustryCode);
+
+    public static string NormalizeIndustryFilter(string? filter) =>
+        string.Equals(filter, BankResearchCompaniesFilter, StringComparison.OrdinalIgnoreCase)
+            ? BankResearchCompaniesFilter
+            : AllFinanceCompaniesFilter;
+
+    public static IQueryable<Stock> FilterByIndustry(IQueryable<Stock> companies, string? filter,
+        IEnumerable<string> bankResearchStockNos)
+    {
+        if (NormalizeIndustryFilter(filter) != BankResearchCompaniesFilter) return companies;
+        var stockNos = bankResearchStockNos.Where(x => !string.IsNullOrWhiteSpace(x))
+            .Distinct(StringComparer.Ordinal).ToArray();
+        return stockNos.Length == 0 ? companies.Where(_ => false) : companies.Where(x => stockNos.Contains(x.StockNo));
+    }
 
     public static async Task<int> ReferenceYearAsync(RoceDbContext db, CancellationToken cancellationToken)
     {
@@ -25,7 +41,7 @@ public static class FinancePageData
     }
 
     public static IReadOnlyList<int> HistoryYears(int referenceYear) =>
-        Enumerable.Range(referenceYear - 6, 7).Reverse().ToArray();
+        Enumerable.Range(referenceYear - 9, 10).Reverse().ToArray();
 
     public static FinancialCompanyRow CompanyRow(Stock stock, IEnumerable<FinancialStatement> statements,
         IEnumerable<AnnualDividend>? dividends = null) =>

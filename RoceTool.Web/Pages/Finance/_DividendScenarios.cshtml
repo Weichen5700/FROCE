@@ -9,9 +9,9 @@
     <form method="get" asp-page="/Finance/Details" asp-route-stockNo="@Model.StockNo" asp-fragment="dividend-scenarios" class="finance-scenario-form" data-no-ajax>
         <input type="hidden" asp-for="Year" /><input type="hidden" asp-for="Query" /><input type="hidden" asp-for="Sort" />
         <input type="hidden" asp-for="Direction" /><input type="hidden" asp-for="OnlyTarget" />
-        <label><span>基準盈餘年度</span><select asp-for="ScenarioYear">@foreach (var yearOption in Model.HistoryYears) { <option value="@yearOption">@yearOption 年</option> }</select></label>
-        <label><span>自訂現金股利變化（%）</span><input asp-for="ScenarioChange" type="number" min="-100" max="100" step="0.1" required /><small>−100% 至 +100%</small></label>
-        <label><span>目標現金殖利率（%）</span><input asp-for="TargetYield" type="number" min="0.1" max="30" step="0.1" required /><small>0.1% 至 30%</small></label>
+        <label><span>基準盈餘年度</span><select asp-for="ScenarioYear" class="numeric numeric-date">@foreach (var yearOption in Model.HistoryYears) { <option value="@yearOption">@yearOption 年</option> }</select></label>
+        <label><span>自訂現金股利變化（%）</span><input asp-for="ScenarioChange" class="numeric" data-number-kind="change" data-tone="@NumberPresentation.Tone(Model.ScenarioChange, "0.############################")" type="number" min="-100" max="100" step="0.1" required /><small>−100% 至 +100%</small></label>
+        <label><span>目標現金殖利率（%）</span><input asp-for="TargetYield" class="numeric numeric-rate" type="number" min="0.1" max="30" step="0.1" required /><small>0.1% 至 30%</small></label>
         <button type="submit" class="button button-primary">更新情境</button>
     </form>
     @if (!Model.ScenarioInputValid)
@@ -24,30 +24,30 @@
     }
     else
     {
-        <p class="finance-scenario-base">歷史基準：<strong>@Model.ScenarioYear 年現金 @dividend.CashPerShare.Value.ToString("0.###") 元／股</strong>
-            ＝盈餘現金 @(dividend.CashEarnings?.ToString("0.###") ?? "—") ＋公積現金 @(dividend.CashReserves?.ToString("0.###") ?? "—")。
+        <p class="finance-scenario-base">歷史基準：<strong><b class="numeric numeric-date">@Model.ScenarioYear</b> 年現金 <b class="numeric numeric-amount">@dividend.CashPerShare.Value.ToString("0.###")</b> 元／股</strong>
+            ＝盈餘現金 <b class="numeric numeric-amount" data-tone="@(dividend.CashEarnings is null ? "missing" : null)">@(dividend.CashEarnings?.ToString("0.###") ?? "—")</b> ＋公積現金 <b class="numeric numeric-amount" data-tone="@(dividend.CashReserves is null ? "missing" : null)">@(dividend.CashReserves?.ToString("0.###") ?? "—")</b>。
             <span>@dividend.DecisionStatus</span>
             @if (FinancePageData.SourceLink(dividend.SourceUrl) is string dividendUrl) { <a href="@dividendUrl" target="_blank" rel="noopener noreferrer">官方申報 ↗</a> }
         </p>
         <div class="table-wrap finance-scenario-table" tabindex="0" role="region" aria-label="現金股利變化與目標殖利率情境">
             <table>
-                <thead><tr><th scope="col">假設變化</th><th scope="col">假設現金股利<br />（元／股）</th><th scope="col">以目前收盤試算<br />現金殖利率</th><th scope="col">@Model.TargetYield.ToString("0.##")% 對應價格<br />（元）</th><th scope="col">若買在原股利的<br />5% 參考價</th></tr></thead>
+                <thead><tr><th scope="col">假設變化</th><th scope="col">假設現金股利<br />（元／股）</th><th scope="col">以目前收盤試算<br />現金殖利率</th><th scope="col"><span class="numeric numeric-rate">@Model.TargetYield.ToString("0.##")%</span> 對應價格<br />（元）</th><th scope="col">若買在原股利的<br />5% 參考價</th></tr></thead>
                 <tbody>
                 @foreach (var scenario in Model.Scenarios)
                 {
                     <tr class="@(scenario.ChangePercent == Model.ScenarioChange ? "is-custom-scenario" : "")">
-                        <th scope="row">@(scenario.ChangePercent == 0 ? "維持" : $"{scenario.ChangePercent:+0.##;-0.##}%")
+                        <th scope="row"><span class="numeric" data-tone="@NumberPresentation.Tone(scenario.ChangePercent, "0.##")">@(scenario.ChangePercent == 0 ? "維持" : $"{scenario.ChangePercent:+0.##;-0.##}%")</span>
                             @if (scenario.ChangePercent == Model.ScenarioChange) { <small class="finance-eps-meta">目前自訂</small> }</th>
-                        <td>@scenario.CashPerShare?.ToString("0.###")</td>
-                        <td>@(scenario.YieldPercent is decimal yield ? $"{yield:N2}%" : "缺有效股價")</td>
-                        <td>@(scenario.TargetPrice?.ToString("N2") ?? "無正股利參考價")</td>
-                        <td>@(scenario.YieldAtHistoricalFivePercentPrice is decimal baselineYield ? $"{baselineYield:N2}%" : "—")</td>
+                        <td class="numeric numeric-amount" data-tone="@(scenario.CashPerShare is null ? "missing" : null)">@(scenario.CashPerShare?.ToString("0.###") ?? "—")</td>
+                        <td class="numeric numeric-rate" data-tone="@(scenario.YieldPercent is null ? "missing" : null)">@(scenario.YieldPercent is decimal yield ? $"{yield:N2}%" : "缺有效股價")</td>
+                        <td class="numeric numeric-amount" data-tone="@(scenario.TargetPrice is null ? "missing" : null)">@(scenario.TargetPrice?.ToString("N2") ?? "無正股利參考價")</td>
+                        <td class="numeric numeric-rate" data-tone="@(scenario.YieldAtHistoricalFivePercentPrice is null ? "missing" : null)">@(scenario.YieldAtHistoricalFivePercentPrice is decimal baselineYield ? $"{baselineYield:N2}%" : "—")</td>
                     </tr>
                 }
                 </tbody>
             </table>
         </div>
-        <p class="source-note">目前收盤：@(company.Stock.ClosePrice?.ToString("N2") ?? "—") 元，交易日 @(company.QuoteTradingDate?.ToString("yyyy-MM-dd") ?? "未知")@(company.IsOldQuote() ? "（舊收盤參考）" : "")。此處不改動列表的固定 5% 篩選。</p>
+        <p class="source-note">目前收盤：<b class="numeric numeric-amount" data-tone="@(company.Stock.ClosePrice is null ? "missing" : null)">@(company.Stock.ClosePrice?.ToString("N2") ?? "—")</b> 元，交易日 <span class="numeric numeric-date">@(company.QuoteTradingDate?.ToString("yyyy-MM-dd") ?? "未知")</span>@(company.IsOldQuote() ? "（舊收盤參考）" : "")。此處不改動列表的固定 5% 篩選。</p>
         <p class="source-note">假設現金股利 = 基準現金 ×（1＋變化率）；對應價格 = 假設現金 ÷ 目標殖利率。以原股利的 5% 價格買入，若股利減 20%，現金殖利率為 4%。未扣稅、費用或計入除息價差。</p>
     }
 </section>

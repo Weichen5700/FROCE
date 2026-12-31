@@ -16,6 +16,12 @@ builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 builder.Services.AddRazorPages();
 builder.Services.AddSingleton<FinanceResearchStore>();
+builder.Services.AddSingleton<BankResearchStore>();
+builder.Services.AddHttpClient<TwelveDataEarningsProvider>(client =>
+{
+    client.BaseAddress = new Uri("https://api.twelvedata.com/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
 builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(keyDirectory))
     .SetApplicationName("RoceTool");
@@ -214,9 +220,12 @@ app.MapPost("/api/market-scan/start-range/{latestYear:int}/{years:int}", async (
 app.MapPost("/api/market-scan/pause", async (IMarketScanService scanner, CancellationToken ct) =>
     Results.Ok(await scanner.PauseAsync(ct)));
 app.MapGet("/api/screen", async (decimal? minRoce, decimal? minScore, decimal? minCoverage, int? year,
-    string? industry, CompanySizeBand? sizeBand, decimal? minTotalAssets, IStockAnalysisService service, CancellationToken ct) =>
+    string? industry, CompanySizeBand? sizeBand, decimal? minTotalAssets, bool? requireHistoricalRoce,
+    int? historicalYears, decimal? minHistoricalRoce, int? allowedHistoricalMisses,
+    IStockAnalysisService service, CancellationToken ct) =>
     Results.Ok(await service.ScreenAsync(minRoce ?? 20m, minScore ?? 80m, minCoverage ?? 100m,
-        year, industry, sizeBand, minTotalAssets, ct)));
+        year, industry, sizeBand, minTotalAssets, requireHistoricalRoce ?? false, historicalYears ?? 10,
+        minHistoricalRoce ?? 20m, allowedHistoricalMisses ?? 1, ct)));
 
 app.MapGet("/api/score-template", async (IStockAnalysisService service, CancellationToken ct) =>
 {

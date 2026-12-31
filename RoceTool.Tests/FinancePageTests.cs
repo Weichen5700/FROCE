@@ -77,6 +77,27 @@ public sealed class FinancePageTests
     }
 
     [Fact]
+    public async Task BankIndustryFilterUsesBankResearchMappingsAndKeepsAllFinanceFallback()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = Context(connection);
+        await db.Database.EnsureCreatedAsync();
+        db.Stocks.AddRange(Company("2891"), Company("2881"), Company("2801"), Company("2330", "24"));
+        await db.SaveChangesAsync();
+
+        var companies = FinancePageData.Companies(db);
+        var bankResearchCompanies = await FinancePageData.FilterByIndustry(companies,
+                FinancePageData.BankResearchCompaniesFilter, ["2891", "2881"])
+            .OrderBy(x => x.StockNo).Select(x => x.StockNo).ToArrayAsync();
+        var allFinanceCompanies = await FinancePageData.FilterByIndustry(companies, "unknown", [])
+            .OrderBy(x => x.StockNo).Select(x => x.StockNo).ToArrayAsync();
+
+        Assert.Equal(new[] { "2881", "2891" }, bankResearchCompanies);
+        Assert.Equal(new[] { "2801", "2881", "2891" }, allFinanceCompanies);
+    }
+
+    [Fact]
     public async Task DetailKeepsMissingSelectedYearAndShowsSevenCalendarYears()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -90,7 +111,7 @@ public sealed class FinancePageTests
         var page = new FinancialDetailsModel(db) { StockNo = "2802", Year = 2025, Query = "280", Sort = "roe", Direction = "asc" };
         Assert.IsType<PageResult>(await page.OnGetAsync(default));
         Assert.Null(page.SelectedStatement);
-        Assert.Equal(new[] { 2025, 2024, 2023, 2022, 2021, 2020, 2019 }, page.HistoryYears);
+        Assert.Equal(new[] { 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016 }, page.HistoryYears);
         Assert.Equal("280", page.Query);
         Assert.Equal("roe", page.Sort);
         Assert.Equal("asc", page.Direction);

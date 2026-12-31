@@ -1,0 +1,459 @@
+{
+  "schemaVersion": 1,
+  "verifiedOn": "2026-10-22",
+  "scopeNote": "美國與臺灣的八問研究示例；配置意義為研究推論。實績、官方預測、指數數字與單一公司數字分開標示，未計算最適權重。",
+  "countries": [
+    {
+      "code": "USA",
+      "name": "美國",
+      "asOfDate": "2026-10-22",
+      "summary": "廣泛上市公司與生產力成長支持長期參與；大型科技集中、估值及財政壓力限制無條件加碼。",
+      "strengths": [
+        "VTI 涵蓋大型、中型與小型股票，單一公司風險可分散。",
+        "非農企業生產力近四季成長，經濟仍有實質擴張。",
+        "低費率工具讓上市企業成長較容易傳到投資人。"
+      ],
+      "weaknesses": [
+        "市值加權仍集中於少數大型公司。",
+        "成長預期已反映部分價格，低費率不代表低估值。",
+        "美元兌新臺幣波動、財政壓力與人口假設均需監測。"
+      ],
+      "reviewTriggers": [
+        "企業獲利與自由現金流未能跟上投資擴張。",
+        "生產力成長轉弱，且上市企業獲利下修。",
+        "指數集中度、基金追蹤標的或費用出現重大變動。",
+        "美元與股票同跌，使新臺幣損失超過可承受情境。"
+      ],
+      "allocationRationale": "可作長期股票核心候選；涵蓋面與成本支持配置，估值、巨型股集中及美元風險限制比重。30%若被採用只是示例判斷，並非八問分數或歷史資料算出的最適值。",
+      "valuation": {
+        "indexName": "MSCI USA Index",
+        "asOfDate": "2026-09-30",
+        "priceEarnings": 25.37,
+        "forwardPriceEarnings": 19.38,
+        "priceBook": 5.65,
+        "dividendYieldPercent": 1.11,
+        "basis": "官方頁分列 P/E 與 P/E Fwd；未另外核對一般 P/E 的完整計算方法。MSCI USA 為大型及中型股範圍，不能直接當成 VTI 的估值。",
+        "sourceIds": [
+          "us-msci-202609"
+        ],
+        "instrumentReference": {
+          "name": "VTI",
+          "asOfDate": "2026-09-30",
+          "priceEarnings": 24.1,
+          "priceBook": 4.8,
+          "basis": "基金 factsheet 的 P/E、P/B；該表未另標 trailing 或 forward，不能與前瞻本益比直接比較。",
+          "sourceIds": [
+            "us-vti-202609"
+          ]
+        }
+      },
+      "proposedInstrument": {
+        "code": "VTI",
+        "name": "Vanguard Morningstar Total Stock Market ETF（官方本期 factsheet 名稱）",
+        "url": "https://workplace.vanguard.com/assets/corp/fund_communications/pdf_publish/us-products/fact-sheet/F0970.pdf",
+        "quoteCurrency": "USD",
+        "benchmark": "Morningstar US Total Market Index（本期 factsheet 標示）",
+        "expenseRatioPercent": 0.03,
+        "asOfDate": "2026-09-30",
+        "note": "官方本期 PDF 的基金與 benchmark 名稱寫 Morningstar，但同頁 Bloomberg index ticker 仍寫 CRSPTMT；保留命名差異，交易前應再核對最新版公開說明書。基金約 3,519 檔；費用率不含投資人的換匯、交易、稅務成本。美元掛牌不消除新臺幣匯率風險。",
+        "sourceIds": [
+          "us-vti-202609"
+        ]
+      },
+      "questions": [
+        {
+          "id": "Q1",
+          "questionId": "Q1",
+          "title": "長期需求",
+          "answer": "2026Q2 實質 GDP 季增年率 2.2%，當期需求仍成長。",
+          "strength": "消費、投資與出口共同支撐當季擴張。",
+          "weakness": "長期人口與需求仍受老化及移民路徑影響。",
+          "counterEvidence": "消費與企業收入連續轉弱；移民及人口路徑改變。",
+          "allocationImplication": "可參與長期成長；不把單季 GDP 外推十年。",
+          "sourceIds": [
+            "us-bea-2026q2",
+            "us-census-2023"
+          ]
+        },
+        {
+          "id": "Q2",
+          "questionId": "Q2",
+          "title": "成本與擴張條件",
+          "answer": "2026Q2 非農企業生產力較去年同期增 2.2%。",
+          "strength": "單位工時產出有改善。",
+          "weakness": "總體生產力不能證明每筆 AI 投資已回本。",
+          "counterEvidence": "生產力轉弱，或企業資本支出未帶來現金流。",
+          "allocationImplication": "保留成長部位，增加部位前核對投資回報。",
+          "sourceIds": [
+            "us-bls-2026q2"
+          ]
+        },
+        {
+          "id": "Q3",
+          "questionId": "Q3",
+          "title": "瓶頸與替代威脅",
+          "answer": "市場可接觸多家大型企業，也集中於共同科技敘事。",
+          "strength": "MSCI USA 有 513 家大型及中型成分股。",
+          "weakness": "NVIDIA、Apple、Microsoft 指數合計約 20.87%（加總值）。",
+          "counterEvidence": "核心公司的競爭優勢、獲利或集中度明顯改變。",
+          "allocationImplication": "限制單國與巨型科技的共同曝險。",
+          "sourceIds": [
+            "us-msci-202609"
+          ]
+        },
+        {
+          "id": "Q4",
+          "questionId": "Q4",
+          "title": "品質與再投資",
+          "answer": "生產力與 GDP 支持基本面，但尚未完成全市場現金流勾稽。",
+          "strength": "實體產出與效率有成長證據。",
+          "weakness": "國家成長不等於每家公司具有高再投資報酬。",
+          "counterEvidence": "企業 EPS、現金流與資本報酬同步轉弱。",
+          "allocationImplication": "以廣泛工具分散品質判斷失誤，不直接用 GDP 打高分。",
+          "sourceIds": [
+            "us-bea-2026q2",
+            "us-bls-2026q2",
+            "us-vti-202609"
+          ]
+        },
+        {
+          "id": "Q5",
+          "questionId": "Q5",
+          "title": "制度與資本配置",
+          "answer": "財政是需持續追蹤的弱點。",
+          "strength": "官方可公開追蹤預算與債務假設。",
+          "weakness": "CBO 現行法律基準預測公眾持有債務由 2026 年 GDP 101% 升至 2036 年 120%；這是預測。",
+          "counterEvidence": "政策改變使債務、利息與成長路徑顯著偏離基準。",
+          "allocationImplication": "把利率與估值壓力納入配置上限，不假設制度自動保證報酬。",
+          "sourceIds": [
+            "us-cbo-202602"
+          ]
+        },
+        {
+          "id": "Q6",
+          "questionId": "Q6",
+          "title": "選擇權",
+          "answer": "廣泛上市組合可參與新成長，但不等於持有所有創新。",
+          "strength": "VTI 同時納入大、中、小型上市企業。",
+          "weakness": "未上市企業不在該工具範圍，新投資仍可能失敗。",
+          "counterEvidence": "創新只增加支出、未轉成持續獲利。",
+          "allocationImplication": "用分散持有參與可能性，不另給未實現故事高權重。",
+          "sourceIds": [
+            "us-vti-202609"
+          ]
+        },
+        {
+          "id": "Q7",
+          "questionId": "Q7",
+          "title": "價值捕獲",
+          "answer": "VTI 提供廣泛美股工具，費用率 0.03%。",
+          "strength": "低基金費用有助保留投資報酬。",
+          "weakness": "換匯、交易與稅務成本另計；新臺幣投資人承受美元變動。",
+          "counterEvidence": "工具費用、追蹤標的或實際可買條件改變。",
+          "allocationImplication": "檢查實際券商與成本，並做美元下跌壓力測試。",
+          "sourceIds": [
+            "us-vti-202609"
+          ]
+        },
+        {
+          "id": "Q8",
+          "questionId": "Q8",
+          "title": "價格與安全邊際",
+          "answer": "同日 MSCI USA P/E 25.37、前瞻 P/E 19.38；VTI 自有 P/E 24.1，但factsheet未另確認trailing／forward定義，且兩者市場範圍不同，不能直接互比。",
+          "strength": "有同日期可追蹤的價格指標。",
+          "weakness": "估值下降有賴未來獲利，前瞻預測可能落空。",
+          "counterEvidence": "獲利預測下修而價格未調整，或估值回落且基本面未損。",
+          "allocationImplication": "不因國家優勢直接重押；保留現金與再平衡規則。",
+          "sourceIds": [
+            "us-msci-202609",
+            "us-vti-202609"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "TWN",
+      "name": "臺灣",
+      "asOfDate": "2026-10-22",
+      "summary": "AI 需求與先進製程已有營收證據；臺股指數高度集中台積電，不能等同多產業分散的國家投資。",
+      "strengths": [
+        "AI 相關出口與投資支撐 2026 上半年實質成長。",
+        "台積電先進製程已有營收與獲利實績。",
+        "006203 以新臺幣交易，追蹤 MSCI 臺灣指數。"
+      ],
+      "weaknesses": [
+        "MSCI Taiwan 單一台積電權重 54%，風險高度集中。",
+        "低生育與老化限制內需及勞動人口長期想像。",
+        "外部 AI 循環、政策與地緣事件可能共同影響市場；事件損失尚未量化。"
+      ],
+      "reviewTriggers": [
+        "AI 需求、半導體收入與獲利持續低於原論點。",
+        "先進製程擴產未能產生相應現金流。",
+        "台積電及半導體集中度超過自己能接受的上限。",
+        "臺灣收入、房產與既有持股使家庭總曝險過高。"
+      ],
+      "allocationRationale": "適合作受集中度限制的臺股部位；技術與已實現獲利支持參與，單一公司集中、外需循環與家庭可能已有的臺灣曝險限制加碼。10%若被採用只是示例判斷，不能由高 GDP 成長率直接推導。",
+      "valuation": {
+        "indexName": "MSCI Taiwan Index",
+        "asOfDate": "2026-09-30",
+        "priceEarnings": 29.51,
+        "forwardPriceEarnings": 18.65,
+        "priceBook": 5.99,
+        "dividendYieldPercent": 1.36,
+        "basis": "官方頁分列 P/E 與 P/E Fwd；前瞻倍數依賴預估獲利。此為指數估值，非 006203 交易價格、配息率或稅後收益。",
+        "sourceIds": [
+          "tw-msci-202609"
+        ]
+      },
+      "proposedInstrument": {
+        "code": "006203",
+        "name": "元大MSCI台灣（元大摩臺證券投資信託基金）",
+        "url": "https://www.yuantaetfs.com/product/detail/006203/Basic_information",
+        "quoteCurrency": "TWD",
+        "benchmark": "MSCI臺灣指數",
+        "managementFeePercent": 0.3,
+        "custodyFeePercent": 0.035,
+        "asOfDate": "2026-10-22",
+        "note": "示例工具，管理費與保管費不是總費用率，另有交易及其他成本。指數的台積電 54% 是 2026-09-30 快照；未核對基金同日實際持股，不能當作基金精確部位。新臺幣掛牌不消除成分企業的海外營運與匯率風險。",
+        "sourceIds": [
+          "tw-yuanta-006203",
+          "tw-msci-202609"
+        ]
+      },
+      "questions": [
+        {
+          "id": "Q1",
+          "questionId": "Q1",
+          "title": "長期需求",
+          "answer": "央行報告 2026 上半年經濟成長 14.15%，AI 外需與投資帶動。",
+          "strength": "出口及民間投資有實際擴張。",
+          "weakness": "不能把 AI 循環當成永久需求；人口老化限制內需。",
+          "counterEvidence": "出口與企業收入轉弱；人口假設與勞動供給惡化。",
+          "allocationImplication": "參與外需優勢，同時限制以單一成長故事配置。",
+          "sourceIds": [
+            "tw-cbc-202609",
+            "tw-ndc-202608"
+          ]
+        },
+        {
+          "id": "Q2",
+          "questionId": "Q2",
+          "title": "成本與擴張條件",
+          "answer": "先進製程已量產，仍需核對資本投入能否持續回收。",
+          "strength": "台積電 2026Q3 的 2 奈米占晶圓收入 8%。",
+          "weakness": "量產不等於持續降低總成本，也非全臺灣生產力數字。",
+          "counterEvidence": "新製程營收未能帶來現金流與資本報酬。",
+          "allocationImplication": "對產能成長保留參與，以回報證據約束加碼。",
+          "sourceIds": [
+            "tw-tsmc-2026q3"
+          ]
+        },
+        {
+          "id": "Q3",
+          "questionId": "Q3",
+          "title": "瓶頸與替代威脅",
+          "answer": "先進晶片製造是具體能力，但市場集中使優勢與風險相連。",
+          "strength": "台積電 7 奈米及更先進製程占該公司晶圓收入 79%。",
+          "weakness": "79% 是公司產品組合，非全球市占；替代及供應中斷損失未量化。",
+          "counterEvidence": "先進製程需求、良率或競爭條件失去優勢。",
+          "allocationImplication": "限制單一公司間接曝險，不能只看國家名稱分散。",
+          "sourceIds": [
+            "tw-tsmc-2026q3",
+            "tw-msci-202609"
+          ]
+        },
+        {
+          "id": "Q4",
+          "questionId": "Q4",
+          "title": "品質與再投資",
+          "answer": "龍頭有強獲利實績，尚不足代表全市場品質。",
+          "strength": "台積電 2026Q3 合併 EPS 29.43 元。",
+          "weakness": "單家公司盈餘不能代替全市場現金流與再投資效率。",
+          "counterEvidence": "龍頭獲利與現金流轉弱，或品質差距擴大。",
+          "allocationImplication": "配置理由需分辨龍頭品質與整體指數品質。",
+          "sourceIds": [
+            "tw-tsmc-2026q3",
+            "tw-msci-202609"
+          ]
+        },
+        {
+          "id": "Q5",
+          "questionId": "Q5",
+          "title": "制度與資本配置",
+          "answer": "可追蹤央行政策及信用風險；尚未完成跨國制度量化評估。",
+          "strength": "有公開經濟預測與金融穩定政策說明。",
+          "weakness": "央行預測不保證政策成效，地緣事件損失仍是缺口。",
+          "counterEvidence": "政策與信用條件惡化，或事件改變正常交易與生產。",
+          "allocationImplication": "制度與地緣風險保留人工判斷，不能因缺數據給滿分。",
+          "sourceIds": [
+            "tw-cbc-202609"
+          ]
+        },
+        {
+          "id": "Q6",
+          "questionId": "Q6",
+          "title": "選擇權",
+          "answer": "新製程已有收入，長期應用擴張仍有不確定性。",
+          "strength": "2026Q3 的 3 奈米占台積電晶圓收入 33%。",
+          "weakness": "不能把收入占比直接當成增量市場或投資報酬。",
+          "counterEvidence": "新應用滲透未增加可持續收入，或資本支出回收變差。",
+          "allocationImplication": "把成長選項與基本獲利分開，不重複計入優勢。",
+          "sourceIds": [
+            "tw-tsmc-2026q3"
+          ]
+        },
+        {
+          "id": "Q7",
+          "questionId": "Q7",
+          "title": "價值捕獲",
+          "answer": "006203 對應 MSCI 臺灣指數，卻承接高度集中組合。",
+          "strength": "工具與此處國家指數範圍一致。",
+          "weakness": "2026-09-30 指數台積電 54%；基金實際同日權重待核對。",
+          "counterEvidence": "集中度或家庭既有臺灣部位明顯增加。",
+          "allocationImplication": "若配置 10%，按指數近似台積電占總資產 5.4%，不是精確基金持股。",
+          "sourceIds": [
+            "tw-yuanta-006203",
+            "tw-msci-202609"
+          ]
+        },
+        {
+          "id": "Q8",
+          "questionId": "Q8",
+          "title": "價格與安全邊際",
+          "answer": "MSCI Taiwan P/E 29.51、前瞻 P/E 18.65，成長預期落差須留意。",
+          "strength": "有同日估值可持續追蹤。",
+          "weakness": "較低前瞻倍數以未來獲利實現為前提。",
+          "counterEvidence": "獲利估計下修卻未反映價格，或價格調整而論點仍成立。",
+          "allocationImplication": "不因高成長率判定便宜；採分散配置並保留現金。",
+          "sourceIds": [
+            "tw-msci-202609"
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "us-msci-202609",
+      "title": "MSCI USA Index",
+      "publisher": "MSCI",
+      "url": "https://www.msci.com/indexes/index/984000/msci-usa-index",
+      "dataAsOf": "2026-09-30",
+      "publishedOn": null,
+      "retrievedOn": "2026-10-22",
+      "verificationStatus": "official-page-full-text",
+      "note": "大型及中型股、513 成分股、P/E、P/E Fwd、P/B、股息率與權重；不是 VTI 基準。"
+    },
+    {
+      "id": "us-bea-2026q2",
+      "title": "Gross Domestic Product, Second Quarter 2026, Third Estimate",
+      "publisher": "U.S. Bureau of Economic Analysis",
+      "url": "https://www.bea.gov/data/gdp/gross-domestic-product",
+      "dataAsOf": "2026Q2",
+      "publishedOn": "2026-09-30",
+      "retrievedOn": "2026-10-22",
+      "verificationStatus": "official-page-full-text",
+      "note": "實質 GDP 季增年率 2.2%；與臺灣年增率的定義不同，不能直接排名。"
+    },
+    {
+      "id": "us-bls-2026q2",
+      "title": "Productivity and Costs, Second Quarter 2026, Revised",
+      "publisher": "U.S. Bureau of Labor Statistics",
+      "url": "https://www.bls.gov/news.release/prod2.htm",
+      "dataAsOf": "2026Q2",
+      "publishedOn": "2026-09-03",
+      "retrievedOn": "2026-10-22",
+      "verificationStatus": "official-page-full-text",
+      "note": "非農企業生產力季增年率 1.4%、年增 2.2%；不能據此證明 AI 的因果貢獻。"
+    },
+    {
+      "id": "us-cbo-202602",
+      "title": "The Budget and Economic Outlook: 2026 to 2036",
+      "publisher": "Congressional Budget Office",
+      "url": "https://www.cbo.gov/publication/61882",
+      "dataAsOf": "2026–2036 現行法律基準預測",
+      "publishedOn": "2026-02-11",
+      "retrievedOn": "2026-10-22",
+      "verificationStatus": "official-page-full-text",
+      "note": "Debt held by the public，不是一般政府總債務；2026、2036 數值均為該版預測。"
+    },
+    {
+      "id": "us-census-2023",
+      "title": "U.S. Population Projected to Begin Declining in Second Half of Century",
+      "publisher": "U.S. Census Bureau",
+      "url": "https://www.census.gov/newsroom/press-releases/2023/population-projections.html",
+      "dataAsOf": "2023 版長期人口推估",
+      "publishedOn": "2023-11-09",
+      "retrievedOn": "2026-10-22",
+      "verificationStatus": "official-page-full-text",
+      "note": "舊版結構性情境，非 2026 年人口實績；此處僅支持老化與移民假設敏感性。"
+    },
+    {
+      "id": "us-vti-202609",
+      "title": "Vanguard Morningstar Total Stock Market ETF | VTI factsheet",
+      "publisher": "Vanguard",
+      "url": "https://workplace.vanguard.com/assets/corp/fund_communications/pdf_publish/us-products/fact-sheet/F0970.pdf",
+      "dataAsOf": "2026-09-30",
+      "publishedOn": null,
+      "retrievedOn": "2026-10-22",
+      "verificationStatus": "official-pdf-full-text",
+      "note": "PDF 第 1 頁列基金 P/E 24.1、P/B 4.8、3,519 檔、費用率 0.03%。本期基金／基準名稱寫 Morningstar，同頁 Bloomberg ticker 仍 CRSPTMT；保留差異，不自行宣告基準已變更。"
+    },
+    {
+      "id": "tw-msci-202609",
+      "title": "MSCI Taiwan Index",
+      "publisher": "MSCI",
+      "url": "https://www.msci.com/indexes/index/915800/msci-taiwan-index",
+      "dataAsOf": "2026-09-30",
+      "publishedOn": null,
+      "retrievedOn": "2026-10-22",
+      "verificationStatus": "official-page-full-text",
+      "note": "74 檔大型及中型股；指數台積電 54%，不是 006203 同日基金持股的查核結果。"
+    },
+    {
+      "id": "tw-cbc-202609",
+      "title": "中央銀行理監事聯席會議決議新聞稿",
+      "publisher": "中央銀行",
+      "url": "https://www.cbc.gov.tw/tw/cp-302-192864-4319f-1.html",
+      "dataAsOf": "2026H1 實績；2026–2027 預測",
+      "publishedOn": "2026-09-17",
+      "retrievedOn": "2026-10-22",
+      "verificationStatus": "official-page-full-text",
+      "note": "上半年成長 14.15% 為實績；全年 11.48%、2027 年 5.82% 為央行預測，不能混列。"
+    },
+    {
+      "id": "tw-tsmc-2026q3",
+      "title": "台積公司2026年第三季每股盈餘新台幣29.43元",
+      "publisher": "台灣積體電路製造股份有限公司",
+      "url": "https://pr.tsmc.com/chinese/news/3346",
+      "dataAsOf": "2026Q3",
+      "publishedOn": "2026-10-15",
+      "retrievedOn": "2026-10-22",
+      "verificationStatus": "official-page-full-text",
+      "note": "合併 TIFRS 實績；先進製程占比以台積電晶圓銷售收入為分母，非全球市占、非臺灣 GDP。未將第四季展望當作實績。"
+    },
+    {
+      "id": "tw-yuanta-006203",
+      "title": "元大摩臺證券投資信託基金 基本資訊",
+      "publisher": "元大投信",
+      "url": "https://www.yuantaetfs.com/product/detail/006203/Basic_information",
+      "dataAsOf": "2026-10-22 取得的工具資訊",
+      "publishedOn": null,
+      "retrievedOn": "2026-10-22",
+      "verificationStatus": "official-page-full-text",
+      "note": "追蹤 MSCI 臺灣指數；管理費 0.30%、保管費 0.035%，非總費用率。"
+    },
+    {
+      "id": "tw-ndc-202608",
+      "title": "中華民國人口推估（2026年至2075年）",
+      "publisher": "國家發展委員會",
+      "url": "https://www.ndc.gov.tw/nc_8456_40407",
+      "dataAsOf": "2026–2075 人口推估",
+      "publishedOn": "2026-08-28",
+      "retrievedOn": "2026-10-22",
+      "verificationStatus": "official-search-excerpt-only-full-page-403",
+      "note": "僅核對官方搜尋摘要與官方人口推估網站的發布日期；完整頁面 403。只保留低生育與老化方向，未採遠期人數或比率，也未稱為人口實績。"
+    }
+  ]
+}
+

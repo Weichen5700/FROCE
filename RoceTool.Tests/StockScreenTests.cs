@@ -53,6 +53,62 @@ public sealed class StockScreenTests
     }
 
     [Fact]
+    public async Task DistinguishesConsecutiveRoceFromTotalPassesAndRequiresCompletePeriod()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<RoceDbContext>().UseSqlite(connection).Options;
+        await using var db = new RoceDbContext(options);
+        await DatabaseInitializer.InitializeAsync(db);
+
+        SeedHistory("1001", 30, 20, 25, 10, 25);
+        SeedHistory("1002", 30, 10, 30, 30, 30);
+        SeedHistory("1003", 30, null, 30, 30, 30);
+        SeedHistory("1004", 10, 30, 30, 30, 30);
+        await db.SaveChangesAsync();
+
+        var service = new StockAnalysisService(db, new UnusedOfficialProvider(), new UnusedAnnualProvider());
+        var strict = await service.ScreenAsync(minScore: 0m, year: 2025,
+            requireHistoricalRoce: true, historicalYears: 3, allowedHistoricalMisses: 0);
+
+        var match = Assert.Single(strict.Items);
+        Assert.Equal("1001", match.Stock.StockNo);
+        Assert.Equal(3, match.ConsecutiveRocePassYears);
+        Assert.Equal(3, strict.BeforeHistoricalRoceCount);
+        Assert.Equal(1, strict.MissingHistoricalRoceCount);
+
+        var tolerant = await service.ScreenAsync(minScore: 0m, year: 2025,
+            requireHistoricalRoce: true, historicalYears: 4, allowedHistoricalMisses: 1);
+        var interrupted = Assert.Single(tolerant.Items, x => x.Stock.StockNo == "1002");
+        Assert.Equal(2, tolerant.Items.Count);
+        Assert.Equal(3, interrupted.HistoricalRocePassCount);
+        Assert.Equal(1, interrupted.ConsecutiveRocePassYears);
+
+        var unfiltered = await service.ScreenAsync(minRoce: 0m, minScore: 0m, year: 2025, historicalYears: 2);
+        Assert.Equal(3, unfiltered.Items.Single(x => x.Stock.StockNo == "1001").ConsecutiveRocePassYears);
+        Assert.Equal(1, unfiltered.Items.Single(x => x.Stock.StockNo == "1003").ConsecutiveRocePassYears);
+        Assert.Equal(0, unfiltered.Items.Single(x => x.Stock.StockNo == "1004").ConsecutiveRocePassYears);
+
+        var earlier = await service.ScreenAsync(minScore: 0m, year: 2024, historicalYears: 4);
+        Assert.Equal(2, earlier.Items.Single(x => x.Stock.StockNo == "1001").ConsecutiveRocePassYears);
+
+        void SeedHistory(string stockNo, params decimal?[] annualRoce)
+        {
+            db.Stocks.Add(new Stock
+            {
+                StockNo = stockNo, Name = stockNo, IndustryName = "測試產業", UpdatedAt = DateTime.UtcNow
+            });
+            for (var i = 0; i < annualRoce.Length; i++)
+            {
+                if (annualRoce[i] is not decimal roce) continue;
+                var statement = Annual(stockNo, roce * 8m, 1000, 200, 1000, 200, 500, 400, 600);
+                statement.FiscalYear = 2025 - i;
+                db.FinancialStatements.Add(statement);
+            }
+        }
+    }
+
+    [Fact]
     public async Task MarketScanCanStartResumeFromExistingReportsAndPause()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");

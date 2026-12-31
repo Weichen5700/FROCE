@@ -1,0 +1,19 @@
+@model IReadOnlyList<FinanceAnalysisCard>
+<p class="hint">變動數字的顏色只表示增加、減少或持平，不代表指標改善或惡化；仍須連同指標定義與原始證據判讀。</p>
+<div class="finance-analysis-cards">
+    @foreach (var card in Model)
+    {
+        <article class="finance-analysis-card" data-card="@card.Id">
+            <span class="eyebrow">QUESTION → EVIDENCE</span>
+            <h3>@card.Title</h3>
+            <p class="finance-analysis-question">@card.Question</p>
+            @if (card.Comparisons.Count == 0) { <p class="finance-derived-reason">尚無明確定義的可比較指標，未推估結果。</p> }
+            @foreach (var comparison in card.Comparisons)
+            {
+                <partial name="/Pages/Finance/_MetricComparison.cshtml" model="comparison" />
+            }
+            <div class="finance-analysis-next"><h4>下一個要查的問題</h4><ul>@foreach (var question in card.NextQuestions) { <li>@question</li> }</ul></div>
+            <p class="finance-analysis-limit">@card.Limitations</p>
+        </article>
+    }
+</div>

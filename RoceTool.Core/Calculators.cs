@@ -176,8 +176,9 @@ public static class ScoreEngine
 
     public static IReadOnlyList<ScoreRule> DefaultRules() =>
     [
-        Rule(MetricKey.Roce, 40, [(0,0),(5,25),(10,50),(15,75),(20,100)]),
-        Rule(MetricKey.OperatingMargin, 20, [(0,0),(5,25),(10,50),(20,75),(30,100)]),
+        Rule(MetricKey.Roce, 60, [(0,0),(5,25),(10,50),(15,75),(20,100)]),
+        // 營業利益率與 ROCE 高度重疊（排序相關約 0.85），預設不計分，僅作解釋欄位；使用者仍可在設定頁啟用。
+        Rule(MetricKey.OperatingMargin, 0, [(0,0),(5,25),(10,50),(20,75),(30,100)]),
         Rule(MetricKey.Roe, 15, [(0,0),(5,25),(10,50),(15,75),(20,100)]),
         Rule(MetricKey.DebtRatio, 15, [(20,100),(35,75),(50,50),(65,25),(80,0)]),
         Rule(MetricKey.CurrentRatio, 10, [(50,0),(75,25),(100,50),(150,75),(200,100)])

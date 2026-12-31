@@ -1,9 +1,9 @@
-param(
+﻿param(
     [ValidateRange(1990, 2200)]
     [int]$LatestYear = ((Get-Date).Year - 1),
 
     [ValidateRange(1, 20)]
-    [int]$Years = 7,
+    [int]$Years = 10,
 
     [string]$BaseUrl = "http://127.0.0.1:5050",
 
@@ -130,13 +130,14 @@ if (-not $Worker -and -not $Wait) {
     $hostExecutable = (Get-Process -Id $PID).Path
     $scriptArgument = '"{0}"' -f $PSCommandPath
     $argumentLine = "-NoProfile -ExecutionPolicy Bypass -File $scriptArgument -Worker -LatestYear $LatestYear -Years $Years -BaseUrl `"$BaseUrl`""
-    $worker = Start-Process -FilePath $hostExecutable `
+    # $Worker is a [switch] parameter; PowerShell variable names are case-insensitive.
+    $backgroundWorkerProcess = Start-Process -FilePath $hostExecutable `
         -ArgumentList $argumentLine `
         -WorkingDirectory $repoRoot `
         -WindowStyle Hidden `
         -PassThru
 
-    Write-Output "已在背景啟動全市場年報收集，工作 PID=$($worker.Id)。"
+    Write-Output "已在背景啟動全市場年報收集，工作 PID=$($backgroundWorkerProcess.Id)。"
     Write-Output "完成狀態與進度請查看：$logPath"
     exit 0
 }

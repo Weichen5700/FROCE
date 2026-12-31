@@ -29,7 +29,7 @@ public sealed class DataModel(
         try
         {
             await analysisService.EnsureCatalogAsync(true, cancellationToken);
-            TempData["Message"] = "上市、上櫃公司清單、最新季財報、日行情與估值已更新。";
+            TempData["Message"] = "上市、上櫃公司清單、日行情與估值已更新。";
         }
         catch (Exception ex) { TempData["Error"] = $"官方資料更新失敗：{ex.Message}"; }
         return RedirectToPage();

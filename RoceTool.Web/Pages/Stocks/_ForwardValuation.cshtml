@@ -1,0 +1,142 @@
+@model RoceTool.Web.Pages.Stocks.DetailsModel
+@{
+    var stock = Model.Analysis.Stock;
+    var estimate = Model.ForwardEstimate;
+    var values = Model.ForwardValues;
+    var limit = Model.ForwardPeLimit;
+    var estimateLabel = estimate switch
+    {
+        { IsManual: true } => "手動輸入",
+        { AnalystCount: 1 } => "單一分析師預估",
+        { AnalystCount: > 1 } => "市場共識",
+        _ => "市場預估"
+    };
+    var externalUrl = $"https://toalpha.tw/stock/{Uri.EscapeDataString(stock.StockNo)}/estimates";
+    var scenarios = new[]
+    {
+        (Label: "保守", Eps: estimate?.LowEps, Pe: values.LowEpsPe),
+        (Label: "基準", Eps: estimate?.AverageEps, Pe: values.AveragePe),
+        (Label: "樂觀", Eps: estimate?.HighEps, Pe: values.HighEpsPe)
+    };
+    string FormatPe(decimal? value) => value is decimal pe ? $"{pe:N2} 倍" : "—";
+}
+<section class="panel forward-valuation" id="forward-valuation" aria-labelledby="forward-valuation-title">
+    <div class="panel-heading">
+        <div>
+            <h2 id="forward-valuation-title">第二道判斷 · @Model.ForwardFiscalYear 年預估本益比</h2>
+            <p class="hint">最新官方收盤 @DetailsModel.Price(stock.ClosePrice) @stock.QuoteDate</p>
+        </div>
+        @if (Model.ForwardProviderConfigured)
+        {
+            <form method="post" action="@Url.Page("/Stocks/Details", "QueryForward", Model.StockPageRouteValues, "forward-valuation")">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ForwardInput.FiscalYear" value="@Model.ForwardFiscalYear" />
+                <button class="button" type="submit">查詢市場共識</button>
+            </form>
+        }
+    </div>
+
+    <dl class="forward-scenarios">
+        <div>
+            <dt>目前官方本益比</dt>
+            <dd><strong class="numeric numeric-rate">@FormatPe(stock.PeRatio is > 0 ? stock.PeRatio : null)</strong><small>@(stock.PeRatio is > 0 ? "交易所公布" : "交易所未提供")</small></dd>
+        </div>
+        @if (estimate is not null)
+        {
+            @foreach (var scenario in scenarios)
+            {
+                <div>
+                    <dt>@scenario.Label</dt>
+                    <dd>
+                        <strong class="numeric numeric-rate">@FormatPe(scenario.Pe)</strong>
+                        <small>@(scenario.Eps is decimal eps ? $"EPS {eps:N2} 元" : "缺 EPS 預估")</small>
+                        @if (scenario.Eps is <= 0)
+                        {
+                            <small>EPS 須為正才有本益比</small>
+                        }
+                    </dd>
+                </div>
+            }
+        }
+    </dl>
+
+    @if (Model.ForwardFeedback is string feedback)
+    {
+        <p class="forward-status" role="status">@feedback</p>
+    }
+    @if (estimate is null)
+    {
+        <p class="forward-status">@(Model.ForwardProviderConfigured
+            ? "尚無已儲存的明年度 EPS。跳過預估估值，可查詢市場共識或手動補入。"
+            : "尚未設定市場資料來源，跳過預估估值。可查閱公開預估後手動補入。")</p>
+    }
+    else
+    {
+        <p class="source-note">
+            @estimateLabel
+            @if (!string.IsNullOrEmpty(estimate.Reference))
+            {
+                <span> · @estimate.Reference</span>
+            }
+            <span> · @(estimate.AnalystCount is int count ? $"{count} 位分析師" : "樣本數未提供")</span>
+            <span> · @(estimate.IsManual ? "儲存" : "查詢")於 @DetailsModel.ToTaipeiTime(estimate.CapturedAt).ToString("yyyy-MM-dd HH:mm")</span>
+        </p>
+        @if (stock.ClosePrice is null or <= 0)
+        {
+            <p class="forward-status">缺少有效收盤價，已保留 EPS，跳過預估本益比計算。</p>
+        }
+        else if (estimate.AverageEps is <= 0)
+        {
+            <p class="forward-status">平均預估 EPS 為零或負值，跳過基準本益比判斷。</p>
+        }
+    }
+
+    @if (values.RequiredEps is decimal requiredEps)
+    {
+        <div class="forward-threshold">
+            <strong>以 @FormatPe(limit) 為上限，現價需要 EPS @requiredEps.ToString("N2") 元</strong>
+            @if (values.LowEpsPe <= limit)
+            {
+                <span>保守情境也符合上限。</span>
+            }
+            else if (values.AveragePe <= limit)
+            {
+                <span>@(estimate?.LowEps is null ? "基準情境符合上限，保守情境缺資料。" : "基準情境符合上限，保守情境未達標。")</span>
+            }
+            else if (values.HighEpsPe <= limit)
+            {
+                <span>目前僅樂觀情境符合上限。</span>
+            }
+            else if (values.HighEpsPe is not null)
+            {
+                <span>樂觀情境也高於上限。</span>
+            }
+            else if (values.AveragePe is not null)
+            {
+                <span>基準情境高於上限，樂觀情境缺資料。</span>
+            }
+        </div>
+    }
+
+    <details class="forward-editor" open="@(Model.HasForwardFormErrors ? "open" : null)">
+        <summary>手動輸入 EPS／設定本益比上限</summary>
+        <form method="post" action="@Url.Page("/Stocks/Details", "SaveForward", Model.StockPageRouteValues, "forward-valuation")">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ForwardInput.FiscalYear" />
+            <div asp-validation-summary="All" class="forward-form-errors" role="alert"></div>
+            <p class="hint">@Model.ForwardFiscalYear 年度，新臺幣元／股。可以只填平均 EPS 或只設定倍數上限。已填的手動 EPS 優先採用，清空 EPS 與分析師人數再儲存即可使用已取得的市場共識。</p>
+            <div class="forward-fields">
+                <label>EPS 低值<input asp-for="ForwardInput.LowEps" type="number" step="any" /></label>
+                <label>EPS 平均值<input asp-for="ForwardInput.AverageEps" type="number" step="any" /></label>
+                <label>EPS 高值<input asp-for="ForwardInput.HighEps" type="number" step="any" /></label>
+                <label>分析師人數（選填）<input asp-for="ForwardInput.AnalystCount" type="number" min="1" /></label>
+                <label>本益比上限（選填）<input asp-for="ForwardInput.PeLimit" type="number" step="any" /></label>
+                <label>來源或備註（選填）<input asp-for="ForwardInput.Reference" maxlength="200" /></label>
+            </div>
+            <div class="forward-actions">
+                <button class="button button-primary" type="submit">儲存估值設定</button>
+                <a href="@externalUrl" target="_blank" rel="noopener noreferrer">查閱公開 EPS 預估</a>
+            </div>
+        </form>
+    </details>
+</section>

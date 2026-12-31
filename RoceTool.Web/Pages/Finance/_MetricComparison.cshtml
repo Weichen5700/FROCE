@@ -1,0 +1,44 @@
+@model FinanceMetricComparison
+@{ var valueKind = Model.Definition.Unit == "%" ? "numeric-rate" : "numeric-amount"; }
+<div class="finance-derived-metric" data-metric="@Model.Definition.Id" data-status="@Model.Status">
+    <div class="finance-derived-metric-heading"><strong>@Model.Definition.DisplayName</strong><small>@Model.PeriodTypeLabel · @Model.Definition.Unit</small></div>
+    <div class="finance-derived-values">
+        <dl><dt class="numeric numeric-date">@Model.PreviousYear</dt><dd class="numeric @valueKind" data-tone="@(Model.PreviousObservation?.Value is null ? "missing" : null)">@(Model.PreviousObservation?.Value?.ToString("#,##0.####") ?? (Model.PreviousObservations.Count > 1 ? "版本待選" : Model.PreviousObservation is not null ? "未量化" : "未收錄"))</dd></dl>
+        <span aria-hidden="true">→</span>
+        <dl><dt class="numeric numeric-date">@Model.CurrentYear</dt><dd class="numeric @valueKind" data-tone="@(Model.CurrentObservation?.Value is null ? "missing" : null)">@(Model.CurrentObservation?.Value?.ToString("#,##0.####") ?? (Model.CurrentObservations.Count > 1 ? "版本待選" : Model.CurrentObservation is not null ? "未量化" : "未收錄"))</dd></dl>
+    </div>
+    <p class="finance-derived-change @(Model.HasComparableChange ? "is-comparable" : "is-incomplete")">
+        @if (!Model.HasComparableChange) { @Model.ChangeDisplay }
+        else if (Model.Definition.ChangeKind == FinanceChangeKind.GrowthPercent)
+        {
+            <span class="numeric" data-tone="@NumberPresentation.Tone(Model.GrowthPercent, "0.##")">@Model.GrowthPercent?.ToString("+0.##;-0.##;0", System.Globalization.CultureInfo.InvariantCulture)%</span>
+        }
+        else
+        {
+            <span class="numeric" data-tone="@NumberPresentation.Tone(Model.PercentagePointChange, "0.##")">@Model.PercentagePointChange?.ToString("+0.##;-0.##;0", System.Globalization.CultureInfo.InvariantCulture)</span><text> 個百分點（</text><span class="numeric" data-tone="@NumberPresentation.Tone(Model.BasisPointChange, "0.##")">@Model.BasisPointChange?.ToString("+0.##;-0.##;0", System.Globalization.CultureInfo.InvariantCulture)</span><text> bp）</text>
+        }
+    </p>
+    @if (!Model.HasComparableChange)
+    {
+        <p class="finance-derived-reason">@Model.Message</p>
+        @if (Model.Difference is decimal difference) { <p class="hint">金額差額：<span class="numeric" data-tone="@NumberPresentation.Tone(difference, "#,##0.####")">@difference.ToString("+#,##0.####;-#,##0.####;0")</span> @Model.Definition.Unit</p> }
+    }
+    <details class="finance-derived-source">
+        <summary>計算與原始證據</summary>
+        <p>@Model.Message</p>
+        <p>比率差 = 本期 − 前期；1 個百分點 = 100 bp。金額成長率 =（本期 − 前期）÷ 前期 × 100%。</p>
+        @foreach (var observation in Model.PreviousObservations.Concat(Model.CurrentObservations))
+        {
+            <div class="finance-source-entry">
+                <strong><span class="numeric numeric-date">@observation.Period</span> · <span class="numeric @valueKind" data-tone="@(observation.Value is null ? "missing" : null)">@(observation.Value?.ToString("#,##0.####") ?? "未量化")</span> @observation.Unit</strong>
+                <small>@observation.Entity · @observation.Basis</small>
+                <small>@observation.AccountingRegime</small>
+                <a href="@observation.SourceUrl" target="_blank" rel="noopener noreferrer">@observation.SourceName · @observation.SourcePage ↗</a>
+                <small>資料截至 <span class="numeric numeric-date">@(observation.AsOfDate?.ToString("yyyy-MM-dd") ?? "未知")</span>；公布 <span class="numeric numeric-date">@(observation.PublishedOn?.ToString("yyyy-MM-dd") ?? "未知")</span></small>
+                <small>來源版本：@observation.SourceVersion</small>
+                @if (!string.IsNullOrEmpty(observation.ComparisonSeries)) { <small>已複核比較序列：@observation.ComparisonSeries</small> }
+                @if (!string.IsNullOrWhiteSpace(observation.Caveat)) { <p>@observation.Caveat</p> }
+            </div>
+        }
+    </details>
+</div>
