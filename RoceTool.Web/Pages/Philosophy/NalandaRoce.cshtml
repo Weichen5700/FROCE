@@ -1,0 +1,364 @@
+@page "/Philosophy/NalandaRoce"
+@model RoceTool.Web.Pages.Philosophy.NalandaRoceModel
+@{
+    ViewData["Title"] = "Nalanda 公開資訊頁";
+    string FormatAmount(decimal value) => value.ToString("N0");
+    string FormatPercent(decimal value) => $"{value:0.#}%";
+    string FormatHolding(decimal value) => $"{value:0.00}%";
+}
+
+<div class="framework-page roce-template-page">
+    <nav class="framework-section-links" aria-label="Nalanda 公開資訊章節">
+        <strong class="framework-chapter-label">本頁章節</strong>
+        <a href="#public-scope">公開資訊範圍</a>
+        <a href="#book-principles">書本原則對照</a>
+        <a href="#disclosure-visibility">購入/加碼可見度</a>
+        <a href="#nalanda-holdings">Nalanda 持股揭露</a>
+        <a href="#public-financials">公司公開財務數據</a>
+        <a href="#roce-basis">ROCE 口徑核對</a>
+        <a href="#major-risks">重大風險六類對照</a>
+        <a href="#public-sources">資料來源</a>
+    </nav>
+
+    <div class="framework-content">
+        <header class="framework-hero roce-template-hero">
+            <div>
+                <span class="framework-kicker">公開揭露整理</span>
+                <h1>Nalanda 案例（僅公開資訊）</h1>
+                <p class="framework-lead">本頁只呈現公開揭露內容，不放額外推論與延伸判讀。</p>
+                <p class="framework-intro">你可以用這頁先核對公開事實，再自行套回你的策略框架。</p>
+                <div class="roce-template-links">
+                    <a class="button button-primary" asp-page="/Philosophy/Alignment">回到策略呼應總覽</a>
+                    <a class="button" asp-page="/Philosophy/Index">回到哲學與策略</a>
+                </div>
+            </div>
+            <aside class="framework-compass" aria-label="頁面原則">
+                <p>先列事實，再做判斷。<br /><strong>本頁不做投資結論。</strong></p>
+                <ol>
+                    <li><span>01</span> 只放公開資料</li>
+                    <li><span>02</span> 保留來源連結</li>
+                    <li><span>03</span> 不加自創指標</li>
+                    <li><span>04</span> 不做買賣建議</li>
+                </ol>
+            </aside>
+        </header>
+
+        <section id="public-scope" class="framework-section" aria-labelledby="public-scope-title">
+            <div class="framework-section-heading">
+                <div>
+                    <h2 id="public-scope-title">公開資訊範圍</h2>
+                </div>
+            </div>
+            <div class="framework-template-panel">
+                <ul class="roce-template-panel-list">
+                    <li>Nalanda 在 Berger Paints 的公開持股揭露節點。</li>
+                    <li>Berger Paints 的公開年度財務數據（Consolidated／合併口徑）。</li>
+                    <li>《跟達爾文學投資》原則與公開資料的可驗證程度對照。</li>
+                    <li>所有數據保留來源連結，便於你回查原始頁面。</li>
+                </ul>
+                <p class="hint">本頁不放：策略評分、額外門檻判讀、自創推論結論。</p>
+            </div>
+        </section>
+
+        <section id="book-principles" class="framework-section" aria-labelledby="book-principles-title">
+            <div class="framework-section-heading">
+                <div>
+                    <h2 id="book-principles-title">書本原則對照（公開資料能驗證到哪）</h2>
+                </div>
+            </div>
+            <p class="framework-section-intro">原則名稱是依《跟達爾文學投資》章節整理的說法，不是逐字引文；「可驗證程度」只表示公開資料查得到什麼，不是評分。</p>
+            <div class="table-wrap roce-template-table-wrapper" tabindex="0" role="region" aria-labelledby="book-principles-caption">
+                <table>
+                    <caption id="book-principles-caption">《跟達爾文學投資》原則與公開資料對照</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">原則</th>
+                        <th scope="col">可用公開資料</th>
+                        <th scope="col">可驗證程度</th>
+                        <th scope="col">說明</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var row in Model.BookPrincipleChecks)
+                    {
+                        <tr>
+                            <th scope="row">@row.Principle</th>
+                            <td>@row.PublicEvidence</td>
+                            <td>@row.VerificationLevel</td>
+                            <td>@row.Note</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="disclosure-visibility" class="framework-section" aria-labelledby="disclosure-visibility-title">
+            <div class="framework-section-heading">
+                <div>
+                    <h2 id="disclosure-visibility-title">購入理由 / 加碼時機：公開資料可見度</h2>
+                </div>
+            </div>
+            <div class="table-wrap roce-template-table-wrapper" tabindex="0" role="region" aria-labelledby="disclosure-visibility-caption">
+                <table>
+                    <caption id="disclosure-visibility-caption">公開資料可看到與看不到的資訊</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">項目</th>
+                        <th scope="col">公開可見度</th>
+                        <th scope="col">說明</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var row in Model.DisclosureVisibility)
+                    {
+                        <tr>
+                            <th scope="row">@row.Topic</th>
+                            <td>@row.Visibility</td>
+                            <td>@row.Note</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="nalanda-holdings" class="framework-section" aria-labelledby="nalanda-holdings-title">
+            <div class="framework-section-heading">
+                <div>
+                    <h2 id="nalanda-holdings-title">Nalanda 持股揭露節點</h2>
+                </div>
+            </div>
+            <p class="framework-section-intro">看股數，不要只看比率：比率下降可能來自公司發行股數變動，也可能來自 Nalanda 賣股。比率與股數都在這裡列出。</p>
+            <div class="table-wrap roce-template-table-wrapper" tabindex="0" role="region" aria-labelledby="nalanda-ar-holdings-caption">
+                <table>
+                    <caption id="nalanda-ar-holdings-caption">年報「持股 5% 以上股東」附註（原始文件）</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">截止日</th>
+                        <th scope="col">股數</th>
+                        <th scope="col">持股比率</th>
+                        <th scope="col">來源註記</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var row in Model.AnnualReportHoldings)
+                    {
+                        <tr>
+                            <th scope="row"><span class="numeric numeric-date">@row.AsOf</span></th>
+                            <td><span class="numeric numeric-currency">@FormatAmount(row.Shares)</span></td>
+                            <td><span class="numeric numeric-percent">@FormatHolding(row.HoldingPercent)</span></td>
+                            <td>@row.Note</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-wrap roce-template-table-wrapper" tabindex="0" role="region" aria-labelledby="nalanda-holdings-caption">
+                <table>
+                    <caption id="nalanda-holdings-caption">Nalanda India Fund 在 Berger Paints 的逐季公開持股（彙整來源）</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">季度</th>
+                        <th scope="col">股數</th>
+                        <th scope="col">持股比率</th>
+                        <th scope="col">該季變動註記</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var point in Model.NalandaHoldings)
+                    {
+                        <tr>
+                            <th scope="row"><span class="numeric numeric-date">@point.Quarter</span></th>
+                            <td><span class="numeric numeric-currency">@FormatAmount(point.Shares)</span></td>
+                            <td><span class="numeric numeric-percent">@FormatHolding(point.HoldingPercent)</span></td>
+                            <td>@point.Note</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <p class="hint">2009 年入股的公開線索：VCCircle 2009-08-14 報導，截至 2009-06-30 Nalanda 持 3.7%，公司將以優先配售發行最多 720 萬股（面值 ₹2）。買入理由沒有公開原文。</p>
+        </section>
+
+        <section id="public-financials" class="framework-section" aria-labelledby="public-financials-title">
+            <div class="framework-section-heading">
+                <div>
+                    <h2 id="public-financials-title">公司公開財務數據（Consolidated）</h2>
+                </div>
+            </div>
+            <div class="table-wrap roce-template-table-wrapper" tabindex="0" role="region" aria-labelledby="public-roce-caption">
+                <table>
+                    <caption id="public-roce-caption">年度 ROCE 公開數據</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">年度</th>
+                        <th scope="col">ROCE（資本報酬率）</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var point in Model.RoceHistory)
+                    {
+                        <tr>
+                            <th scope="row"><span class="numeric numeric-date">@point.FiscalYear</span></th>
+                            <td><span class="numeric numeric-percent">@FormatPercent(point.RocePercent)</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-wrap roce-template-table-wrapper" tabindex="0" role="region" aria-labelledby="public-finance-caption">
+                <table>
+                    <caption id="public-finance-caption">年度財務欄位公開數據（單位：₹ Cr）</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">年度</th>
+                        <th scope="col">Revenue（營收）</th>
+                        <th scope="col">Operating Profit（營業利益）</th>
+                        <th scope="col">OPM（營業利益率）</th>
+                        <th scope="col">Total Assets（總資產）</th>
+                        <th scope="col">CFO（營業現金流）</th>
+                        <th scope="col">FCF（自由現金流）</th>
+                        <th scope="col">ROCE（資本報酬率）</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var row in Model.RoceRows)
+                    {
+                        <tr>
+                            <th scope="row"><span class="numeric numeric-date">@row.FiscalYear</span></th>
+                            <td><span class="numeric numeric-currency">@FormatAmount(row.Revenue)</span></td>
+                            <td><span class="numeric numeric-currency">@FormatAmount(row.OperatingProfit)</span></td>
+                            <td><span class="numeric numeric-percent">@FormatPercent(row.OperatingProfitMarginPercent)</span></td>
+                            <td><span class="numeric numeric-currency">@FormatAmount(row.TotalAssets)</span></td>
+                            <td><span class="numeric numeric-currency">@FormatAmount(row.Cfo)</span></td>
+                            <td><span class="numeric numeric-currency">@FormatAmount(row.Fcf)</span></td>
+                            <td><span class="numeric numeric-percent">@FormatPercent(row.RocePercent)</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="roce-basis" class="framework-section" aria-labelledby="roce-basis-title">
+            <div class="framework-section-heading">
+                <div>
+                    <h2 id="roce-basis-title">ROCE 口徑核對（彙整站數字 vs 年報數字）</h2>
+                </div>
+            </div>
+            <p class="framework-section-intro">
+                上表的 ROCE 是彙整站（Screener）公布的數字，不是本頁用年報算出來的。彙整站的 Operating Profit 口徑是「Sales − Expenses」，不含其他收入、也不扣折舊與利息，不是課本上的 EBIT。本頁的核對只把兩個算式並列，不判斷哪個才對。
+            </p>
+            <div class="table-wrap roce-template-table-wrapper" tabindex="0" role="region" aria-labelledby="roce-basis-caption">
+                <table>
+                    <caption id="roce-basis-caption">近兩年 ROCE 口徑核對（₹ Cr）</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">項目</th>
+                        <th scope="col">FY2025</th>
+                        <th scope="col">FY2026</th>
+                        <th scope="col">來源 / 說明</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var row in Model.RoceCheckFigures)
+                    {
+                        <tr>
+                            <th scope="row">@row.Item</th>
+                            <td><span class="numeric">@row.Fy2025</span></td>
+                            <td><span class="numeric">@row.Fy2026</span></td>
+                            <td>@row.Note</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <div class="framework-template-panel">
+                <p class="hint">
+                    課本常見寫法是 ROCE = EBIT ÷（Total Assets − Current Liabilities）。用年報的資本投入，配上「Operating Profit」或「稅前利益＋財務成本」這兩種分子，都算不出彙整站公布的 25% / 22%。也就是說：本頁顯示的 ROCE 是彙整站數字，其分子與分母的定義未在該站公開頁面說明，不能講成「依上面公式用年報算出來的」。這一處請你決定要採用哪一種寫法。
+                </p>
+                <p class="hint">
+                    另註：彙整站的 Total Assets（FY2026：10,035；FY2025：9,125）與年報合併總資產（10,057.26 / 9,131.64）有差異，且彙整站權益資本 117＋保留盈餘 6,800 與年報權益歸屬母公司 6,916.16 也不同（年報含非控制權益 13.74）。本頁「年度財務欄位」表用彙整站數字，因此不會與年報欄位逐項對上。
+                </p>
+            </div>
+        </section>
+
+        <section id="major-risks" class="framework-section" aria-labelledby="major-risks-title">
+            <div class="framework-section-heading">
+                <div>
+                    <h2 id="major-risks-title">重大風險六類對照（書本第一部）</h2>
+                </div>
+            </div>
+            <p class="framework-section-intro">六類名稱沿用「哲學與策略」頁的 Avoid Big Risks 整理。這裡只放公開文件查到的事實與查證狀態，不判定通過或不通過。</p>
+            <div class="table-wrap roce-template-table-wrapper" tabindex="0" role="region" aria-labelledby="major-risks-caption">
+                <table>
+                    <caption id="major-risks-caption">Berger Paints 對應六類重大風險的公開事實</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">風險類別</th>
+                        <th scope="col">公開文件事實</th>
+                        <th scope="col">查證狀態</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var row in Model.MajorRiskChecks)
+                    {
+                        <tr>
+                            <th scope="row">@row.Category</th>
+                            <td>@row.PublicFacts</td>
+                            <td>@row.VerificationStatus</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="public-sources" class="framework-section" aria-labelledby="public-sources-title">
+            <div class="framework-section-heading">
+                <div>
+                    <h2 id="public-sources-title">資料來源</h2>
+                </div>
+            </div>
+            <div class="framework-tool-grid">
+                <article class="framework-tool-card">
+                    <h3>Berger Paints 公開頁（Screener）</h3>
+                    <p>歷年 ROCE、財務數據與年報連結（Consolidated）。本頁「年度財務欄位」與公布 ROCE 都出自這裡。</p>
+                    <a class="button" href="https://www.screener.in/company/BERGEPAINT/consolidated/" target="_blank" rel="noopener">開啟資料來源</a>
+                </article>
+                <article class="framework-tool-card">
+                    <h3>Nalanda 持股公開揭露彙整（Trendlyne）</h3>
+                    <p>逐季股數與持股比率（2016-03 起，缺 2018-09 一季）。</p>
+                    <a class="button" href="https://trendlyne.com/equity/holding-lookup/178/53966/berger-paints-india-ltd/nalanda-india-fund-limited/" target="_blank" rel="noopener">開啟資料來源</a>
+                </article>
+                <article class="framework-tool-card">
+                    <h3>Berger Paints 2025-26 合併年報（BSE）</h3>
+                    <p>合併資產負債表（總資產 10,057.26、流動負債 2,565.88）、合併損益表、商譽與借款附註。</p>
+                    <a class="button" href="https://www.bseindia.com/xml-data/corpfiling/AttachHis/de99cbbb-fcb4-4894-9a15-049160eb0a0c.pdf" target="_blank" rel="noopener">開啟年報 PDF</a>
+                </article>
+                <article class="framework-tool-card">
+                    <h3>Nalanda 減持申報（BSE，2024-12-09）</h3>
+                    <p>Reg. 29(2) SAST 表格：2024-12-02 賣出 2,000,000 股，賣後 40,825,828 股。</p>
+                    <a class="button" href="https://www.bseindia.com/xml-data/corpfiling/AttachHis/9CF78F5C_6560_40C1_AD6B_D2AAB2ADBD3F_180238.pdf" target="_blank" rel="noopener">開啟申報 PDF</a>
+                </article>
+                <article class="framework-tool-card">
+                    <h3>Berger Paints 2012-13 年報（BSE）</h3>
+                    <p>持股 5% 以上股東附註（2012、2013 年股數）與董事資料（Prasad 2009-11-13 就任）。</p>
+                    <a class="button" href="https://www.bseindia.com/bseplus/AnnualReport/509480/5094800313.pdf" target="_blank" rel="noopener">開啟年報 PDF</a>
+                </article>
+                <article class="framework-tool-card">
+                    <h3>Nalanda 增持報導（VCCircle，2009-08-14）</h3>
+                    <p>2009-06-30 持股 3.7%，優先配售最多 720 萬股，增持後約 5.8%。屬媒體報導，非公司文件。</p>
+                    <a class="button" href="https://www.vccircle.com/nalanda-capital-picks-additional-22-stake-berger-paints" target="_blank" rel="noopener">開啟報導</a>
+                </article>
+                <article class="framework-tool-card">
+                    <h3>Berger Paints 公司行動（Trendlyne）</h3>
+                    <p>送股：2:5（2016-07-15 除權）、1:5（2023-09-22 除權）；2015-01-08 面值 ₹2→₹1 分割。</p>
+                    <a class="button" href="https://trendlyne.com/equity/corporate-actions/BERGEPAINT/178/berger-paints-india-ltd/" target="_blank" rel="noopener">開啟資料來源</a>
+                </article>
+            </div>
+        </section>
+    </div>
+</div>

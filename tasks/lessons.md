@@ -1,5 +1,54 @@
 # Lessons
 
+## 2026-10-21 financial research questions before extra query fields
+
+- Classification: misunderstanding requirements.
+- Failure mode: initially interpreted the request as adding financial query fields, while the user wanted to understand how the MD's questions lead to additional derived analyses missing from the tool.
+- Detection signal: user clarified that the MD came from repeated Q&A and asked to receive the data/analysis gaps first.
+- Prevention rule: distinguish an input/display field from an analytical question, its required raw data, its derived measures and its evidence limits before proposing UI changes.
+- Tripwire: the financial research brief must map question → data → derived analysis → existing support/gap; do not implement query UI while that is the user's requested deliverable.
+
+## 2026-10-21 Razor expressions next to Chinese text
+
+- Classification: missing verification / incorrect assumption about template parsing.
+- Failure mode: a heading written as `放到@domain.Name，這樣問` was emitted literally; compilation and navigation checks passed, but the browser screenshot showed the variable text.
+- Detection signal: visual review of the expanded question found `@domain.Name` in the user-facing heading.
+- Prevention rule: use explicit Razor expressions such as `放到@(domain.Name)，這樣問` when a value directly follows Chinese text, and inspect rendered headings as well as the DOM's structural presence.
+- Tripwire: browser verification of all four domains rejects unrendered `@` expressions in question headings.
+
+## 2026-10-21 historical research needs subject snapshots
+
+- Classification: incorrect assumption about data contracts.
+- Failure mode: the draft review model retained framework and evidence versions but only a mutable subject ID; editing a linked ETF, property purpose or banking entity would change the meaning of old reviews.
+- Detection signal: independent document review found that the proposed contract could not meet its historical-reproduction acceptance criterion.
+- Prevention rule: historical reviews must retain the subject context as well as framework and evidence versions.
+- Tripwire: change a subject's purpose or linked investment instrument and verify the previous review still shows its original context.
+
+## 2026-10-21 clean-source verification with alternate output paths
+
+- Classification: incorrect assumption about build environment.
+- Failure mode: changing `BaseOutputPath` in a worktree with old Web build artifacts caused generated JSON content under previous bin/tmp trees to be included recursively, reaching Windows path limits (`MSB3021`).
+- Detection signal: copy diagnostics contained repeated `bin/.../tmp/.../bin` segments before tests started.
+- Prevention rule: for source-backup verification, expand the exact Git snapshot to a clean ignored directory and use normal output paths; do not delete existing output or change product settings to make a planning-only check pass.
+- Tripwire: verify the isolated source directory starts without bin/obj/tmp content and record the exact tested commit.
+- Environment follow-up: a clean compilation still hit the sandbox's 90-second vstest-to-testhost connection failure. The identical compiled snapshot passed all 71 tests when local process connectivity was allowed; treat this as an execution-boundary issue and preserve both results, rather than changing product code or only lengthening the timeout.
+
+## 2026-10-21 isolated Git index environment restoration
+
+- Classification: incorrect assumption about shell behavior / missing verification.
+- Failure mode: restoring an originally absent `GIT_INDEX_FILE` with a null environment value left an empty value inside the PowerShell process; a same-process `git status` then showed apparent staged deletions although the real index was intact.
+- Detection signal: every tracked file appeared deleted and untracked in that process; a fresh process showed the original ten pending changes and an empty staged diff.
+- Prevention rule: when a temporary Git environment variable was originally absent, remove it with `Remove-Item Env:GIT_INDEX_FILE`; restore only non-empty prior values, and verify in a fresh process before reporting Git status.
+- Tripwire: after any isolated-index snapshot, verify the real branch, `git diff --cached --stat`, original index metadata, and snapshot blob hashes. Do not repair an index until the environment has been checked.
+
+## 2026-10-15 user-selected financial research target
+
+- Classification: misunderstanding requirements.
+- Failure mode: the initial pilot chose four representative financial groups but did not include the user's required company or a three-year research window.
+- Detection signal: user explicitly required CTBC Financial and the most recent three years.
+- Prevention rule: prioritize the user's named company; define the fiscal years explicitly before collecting evidence, and keep the existing pilot as supplemental coverage.
+- Tripwire: packaged-data tests and the rendered page must contain stock 2891 with 2023FY, 2024FY and 2025FY, with business, quality and capital evidence in each year.
+
 ## 2026-10-15 research dates and local runtime locks
 
 - Classification: incorrect assumption about data contracts / environment-dependent verification.
@@ -88,3 +137,104 @@
 - Detection signal: launcher reported a Process-to-SwitchParameter conversion error, while a child held the exclusive lock and continued writing progress.
 - Prevention rule: use distinct variable names for process handles and switch parameters, even when their capitalization differs; after any launch error, inspect the lock and progress log before retrying.
 - Tripwire: invoke the launcher in its default background mode and verify it returns a PID; if it errors, check the exclusive lock and log before attempting another launch.
+## 2026-10-21 finance source gap versus collection gap
+
+- Classification: missing verification / incorrect assumption about data availability.
+- Failure mode: treating fields missing from curated research JSON or an inaccessible online URL as evidence that the primary source cannot supply them.
+- Detection signal: cached CTBC investor slides already contain loan/deposit structure, credit cost and cost efficiency fields that the tool has not collected.
+- Prevention rule: distinguish missing source data, missing extraction, and missing analysis; inspect cached originals and their footnotes before deciding feasibility.
+- Tripwire: for each missing metric, record source page, subject, period type, unit, denominator, preliminary status and source version; check any discrepancy before replacing curated values.
+## 2026-10-22 bank research coverage
+
+- Classification: misunderstanding requirements / insufficient coverage.
+- Failure mode: proposing a CTBC-only operating-data pilot when the user's tool needs comparisons across major banks.
+- Detection signal: user explicitly required at least the largest eight banks.
+- Prevention rule: define the coverage universe and official ranking date/basis before implementation; choose comparable cross-bank official tables before stitching single-company slides.
+- Tripwire: assert at least eight distinct ranked banks, explicit bank-to-listed-issuer mappings, and historical metric coverage in the packaged-data tests.
+
+## 2026-10-22 cross-metric financial comparison dates
+
+- Classification: missing verification / incorrect assumption about comparable inputs.
+- Failure mode: matching source version and entity alone allowed a capital/RWA bridge to combine different year pairs; selecting an identity from all years also let a historical name hide valid current observations.
+- Detection signal: independent review constructed same-document observations with mismatched comparison years and an old name outside the selected period.
+- Prevention rule: validate dates and periods across all bridge inputs, and choose comparison definitions only from the selected periods.
+- Tripwire: retain regression tests for mismatched capital/RWA years and historical identities outside the requested two years.
+## 2026-10-22 country research must connect to allocation reasons
+
+- Classification: misunderstanding requirements / stopping before the intended decision.
+- Failure mode: scoping country research to comparative data and deferring portfolio work, while the user wants eight-question strengths/weaknesses to support an explainable allocation of a stated budget.
+- Detection signal: user clarified that each country should answer the eight questions and produce reasonable proportions and reasons for an example one-million budget.
+- Prevention rule: distinguish research evidence, country assessment, investable tools and allocation scenarios; a new explicit request for allocation supersedes a previous planning choice to defer it.
+- Tripwire: the design must show each proposed weight and amount, the supporting and opposing evidence, portfolio constraints, assumptions and conditions that would change the allocation; do not invent personal suitability inputs.
+
+## 2026-10-22 decimal allocation checks
+
+- Classification: incorrect assumption about numeric behavior.
+- Failure mode: adding decimal percentages as floating-point values could make an exact 55% allocation appear above its research checkpoint.
+- Detection signal: the regression case 22.76 + 9.89 + 22.35 produced 55.00000000000001 and a false warning.
+- Prevention rule: validate percentage precision at input and sum integer basis points for allocation limits; round currency only after allocation.
+- Tripwire: retain a fail-first regression for exact decimal boundary weights and deterministic whole-dollar allocation.
+
+## 2026-10-22 static research entry navigation
+
+- Classification: integration boundary / missing verification.
+- Failure mode: passing a static HTML URL through Razor's asp-page generated an empty href; the existing AJAX navigation also needs a full-page transition for the standalone document.
+- Detection signal: browser verification clicked the new country entry and stayed on Philosophy; the rendered href was empty.
+- Prevention rule: render static document entries with href and data-no-ajax while retaining asp-page for Razor routes.
+- Tripwire: click the actual entry from Philosophy and verify its destination and initialized calculator, rather than checking the catalog text alone.
+
+## 2026-10-22 holding-period currency clarification and preview reload
+
+- Classification: misunderstanding requirements / missing verification.
+- Failure mode: interpreting a speech-recognition phrase about annual references as CSV import before clarification; later, same-document hash navigation retained an older heading during visual review.
+- Detection signal: user clarified the ten-year currency impact; a fresh HTTP response contained the updated heading while the DOM still had the old text.
+- Prevention rule: clarify material ambiguity before product edits; distinguish annualized returns from cumulative FX, and reload the document after changing generated artifacts.
+- Tripwire: verify the clarified FX examples and compare a current DOM marker after explicit reload, not hash navigation alone; use reduced motion and native keyboard controls for deterministic long-page checks.
+
+## 2026-10-22 numeric emphasis uses color
+
+- Classification: misunderstanding requirements.
+- Failure mode: speech recognition made a request for different colors appear to request different words for numbers.
+- Detection signal: user explicitly corrected the phrase to different colors.
+- Prevention rule: retain precise financial numbers and distinguish them with consistent semantic color; never paraphrase a measured value away.
+- Tripwire: review static and dynamically updated numbers for amount/rate/currency meaning, sign labels, contrast and reset behavior.
+
+## 2026-10-22 numeric style contract
+
+- Classification: integration boundary / missing verification.
+- Failure mode: CSS targeted numeric-change while generated and dynamic values used numeric, so data-tone changed but the displayed color stayed unchanged.
+- Detection signal: browser computed color stayed rgb(25,44,36) for negative, zero and positive values.
+- Prevention rule: keep CSS and static/dynamic numeric markers aligned and verify rendered color rather than class presence alone.
+- Tripwire: assert computed colors after positive/negative/zero transitions, invalid input and reset, including no-JavaScript rendering.
+
+## 2026-10-22 responsive minimum widths and browser assertions
+
+- Classification: missing verification / incorrect assumption about rendered state.
+- Failure mode: long buttons and grid auto minimums overflowed narrow pages; broad nav or data-tone selectors later produced false test failures by including secondary navigation and empty tone attributes.
+- Detection signal: the initial 65-case matrix found five overflow cases; inspecting DOM confirmed separate bank/domain navigation and ordinary blue values with empty data-tone.
+- Prevention rule: constrain grid children with min-width:0, permit long action labels to wrap, and test computed rendering using the component's actual semantics.
+- Tripwire: check every principal route at 320px; scope primary navigation to .topbar, compare only known tone values, and wait for content plus current navigation after history changes rather than URL alone.
+
+## 2026-10-27 invalid vstest runsettings value
+
+- Classification: missing verification / incorrect assumption about test-runner configuration.
+- Failure mode: supplied a TimeSpan-formatted `TestSessionTimeout` value without confirming the supported runsettings type; VSTest rejected the setting before test discovery.
+- Detection signal: `SettingsException` reported the `RunConfiguration` value as invalid.
+- Prevention rule: use documented VSTest settings only; when no custom timeout is needed, run the plain test command and diagnose a stalled test host separately.
+- Tripwire: confirm the test-runner reaches test discovery before interpreting any output as a product test result.
+
+## 2026-10-27 browser-local draft with JavaScript disabled
+
+- Classification: missing verification / incorrect assumption about the rendered default state.
+- Failure mode: a browser-local worksheet could imply that input was saved even when JavaScript was disabled, although its autosave and download actions require JavaScript.
+- Detection signal: checking the server-rendered status copy against the no-JavaScript behavior showed the claim was not true before initialization.
+- Prevention rule: make the initial status describe the JavaScript requirement and render a manual-copy fallback in `noscript`.
+- Tripwire: compare server-rendered copy with the no-JavaScript behavior for every browser-local feature.
+
+## 2026-10-27 strategy worksheet must be a downloadable document
+
+- Classification: misunderstanding requirements.
+- Failure mode: interpreted a request for a strategy worksheet as an in-page form with browser-local autosave and Markdown export.
+- Detection signal: the user clarified they wanted a Word or Excel template downloaded from the page and filled in as a separate file.
+- Prevention rule: distinguish a webpage input form from a downloadable document template; when the user asks to download a template, provide the actual file and link it directly.
+- Tripwire: verify the download response is the intended Office document and confirm the page describes where the user will fill it in.

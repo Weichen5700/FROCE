@@ -1,0 +1,106 @@
+@page "/Philosophy/Alignment"
+@model RoceTool.Web.Pages.Philosophy.AlignmentModel
+@{
+    ViewData["Title"] = "策略呼應總覽";
+}
+
+<div class="framework-page strategy-alignment-page">
+    <nav class="framework-section-links" aria-label="策略呼應章節">
+        <strong class="framework-chapter-label">本頁章節</strong>
+        <a href="#alignment-map">全站對照表</a>
+        <a href="#alignment-journey">研究動線</a>
+        <a href="#alignment-sample">範本入口</a>
+    </nav>
+
+    <div class="framework-content">
+        <header class="framework-hero">
+            <div>
+                <span class="framework-kicker">單獨頁面</span>
+                <h1>策略呼應總覽</h1>
+                <p class="framework-lead">這一頁專門用來確認「整個網站」是否有對應你的投資流程。</p>
+                <p class="framework-intro">從理念、初篩、深挖到研究紀錄，逐項對照對應頁面。</p>
+            </div>
+            <aside class="framework-compass" aria-label="策略檢查重點">
+                <p>先看流程是否完整，<br /><strong>再看每一步是否可操作。</strong></p>
+                <ol>
+                    <li><span>01</span> 有沒有對應頁面</li>
+                    <li><span>02</span> 用途是否清楚</li>
+                    <li><span>03</span> 研究是否可回溯</li>
+                    <li><span>04</span> 門檻是否可維護</li>
+                </ol>
+            </aside>
+        </header>
+
+        <section id="alignment-map" class="framework-section" aria-labelledby="alignment-map-title">
+            <div class="framework-section-heading">
+                <div>
+                    <h2 id="alignment-map-title">全站策略對照表</h2>
+                </div>
+            </div>
+            <div class="table-wrap" tabindex="0" role="region" aria-labelledby="alignment-map-caption">
+                <table>
+                    <caption id="alignment-map-caption">投資流程與網站功能對照</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">策略步驟</th>
+                        <th scope="col">對應頁面</th>
+                        <th scope="col">用途</th>
+                        <th scope="col">狀態</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <th scope="row">@row.Stage</th>
+                            <td>
+                                @if (row.EntryPage.StartsWith("/", StringComparison.Ordinal))
+                                {
+                                    <a asp-page="@row.EntryPage">@row.EntryLabel</a>
+                                }
+                                else
+                                {
+                                    <a href="@row.EntryPage" target="_blank" rel="noopener">@row.EntryLabel</a>
+                                }
+                            </td>
+                            <td>@row.Purpose</td>
+                            <td>@row.Status</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="alignment-journey" class="framework-section" aria-labelledby="alignment-journey-title">
+            <div class="framework-section-heading">
+                <div>
+                    <h2 id="alignment-journey-title">建議研究動線（由上到下）</h2>
+                </div>
+            </div>
+            <div class="framework-template-panel">
+                <ol class="roce-template-panel-list">
+                    <li>先在「哲學與策略」確認你當下的原則與研究焦點。</li>
+                    <li>用「高品質篩選」和「查詢股票」做台股初篩與單股深挖。</li>
+                    <li>國外或本機缺資料標的，放到「例外研究」保留研究脈絡。</li>
+                    <li>完成後回到本頁，確認每一步都有對應紀錄可回頭檢查。</li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="alignment-sample" class="framework-section" aria-labelledby="alignment-sample-title">
+            <div class="framework-section-heading">
+                <div>
+                    <h2 id="alignment-sample-title">目前的單獨範本入口</h2>
+                </div>
+            </div>
+            <div class="framework-tool-grid">
+                <article class="framework-tool-card">
+                    <h3>Nalanda 公開資訊頁</h3>
+                    <p>單獨頁面：只用公開揭露，對照《跟達爾文學投資》原則可驗證程度。</p>
+                    <a class="button button-primary" asp-page="/Philosophy/NalandaRoce">開啟公開資訊頁</a>
+                </article>
+            </div>
+        </section>
+    </div>
+</div>

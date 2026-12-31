@@ -20,6 +20,7 @@ public static class DependencyInjection
             client.DefaultRequestHeaders.UserAgent.ParseAdd("RoceTool/1.0 (+local research tool)");
         });
         services.AddScoped<IStockAnalysisService, StockAnalysisService>();
+        services.AddScoped<ForwardEpsEstimateStore>();
         services.AddScoped<FinanceQuoteRefreshService>();
         services.AddHttpClient<MopsDividendProvider>(client =>
         {

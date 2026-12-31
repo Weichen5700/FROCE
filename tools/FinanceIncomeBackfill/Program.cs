@@ -35,7 +35,7 @@ foreach (var stock in stocks.Where(_ => !parentMode && !quotesMode))
     Exception? failure = null;
     for (var attempt = 0; attempt < 2 && incoming is null; attempt++)
     {
-        try { incoming = await provider.FetchAsync(stock.StockNo, 2019, 2025); }
+        try { incoming = await provider.FetchAsync(stock.StockNo, 2016, 2025); }
         catch (Exception ex) { failure = ex; if (attempt == 0) await Task.Delay(2000); }
     }
     if (incoming is null) { results.Add($"{stock.StockNo} 失敗：{failure?.Message}"); continue; }
@@ -47,7 +47,7 @@ foreach (var stock in stocks.Where(_ => !parentMode && !quotesMode))
             results.Add($"{stock.StockNo} {item.FiscalYear} 新股利回應缺分項，保留既有資料。");
     }
     await db.SaveChangesAsync();
-    var line = $"{stock.StockNo} {stock.Name} 股利取得 {incoming.Count}/7 年";
+    var line = $"{stock.StockNo} {stock.Name} 股利取得 {incoming.Count}/10 年";
     results.Add(line); Console.WriteLine(line);
     await Task.Delay(500);
 }
@@ -65,7 +65,7 @@ if (parentMode)
     foreach (var stock in stocks)
     {
         var existingReports = await db.FinancialStatements.Where(x => x.StockNo == stock.StockNo && x.IsAnnual &&
-            x.FiscalYear >= 2019 && x.FiscalYear <= 2025 && x.SourceName == "MOPS iXBRL" && x.ParentNetIncome == null)
+            x.FiscalYear >= 2016 && x.FiscalYear <= 2025 && x.SourceName == "MOPS iXBRL" && x.ParentNetIncome == null)
             .OrderByDescending(x => x.FiscalYear).ToListAsync();
         foreach (var existing in existingReports)
         {

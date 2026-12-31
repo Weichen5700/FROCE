@@ -17,6 +17,7 @@ public sealed class RoceDbContext(DbContextOptions<RoceDbContext> options) : DbC
     public DbSet<MarketScanItem> MarketScanItems => Set<MarketScanItem>();
     public DbSet<StockDailyPriceCache> DailyPriceCaches => Set<StockDailyPriceCache>();
     public DbSet<StockAnnualPriceCache> AnnualPriceCaches => Set<StockAnnualPriceCache>();
+    public DbSet<ForwardEpsEstimate> ForwardEpsEstimates => Set<ForwardEpsEstimate>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -39,6 +40,7 @@ public sealed class RoceDbContext(DbContextOptions<RoceDbContext> options) : DbC
             .HasForeignKey(x => x.ScoreTemplateId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<StockAnnualPriceCache>()
             .HasIndex(x => new { x.StockNo, x.FiscalYear }).IsUnique();
+        modelBuilder.Entity<ForwardEpsEstimate>().HasKey(x => new { x.StockNo, x.FiscalYear, x.IsManual });
     }
 }
 
@@ -51,6 +53,13 @@ public static class DatabaseInitializer
         await EnsureFinancialStatementSchemaAsync(db, cancellationToken);
         await EnsureFinanceIncomeSchemaAsync(db, cancellationToken);
         await EnsureScanSchemaAsync(db, cancellationToken);
+        await db.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS "ForwardEpsEstimates" (
+                "StockNo" TEXT NOT NULL, "FiscalYear" INTEGER NOT NULL, "IsManual" INTEGER NOT NULL,
+                "LowEps" TEXT NULL, "AverageEps" TEXT NULL, "HighEps" TEXT NULL, "AnalystCount" INTEGER NULL,
+                "PeLimit" TEXT NULL, "Reference" TEXT NOT NULL, "CapturedAt" TEXT NOT NULL,
+                PRIMARY KEY ("StockNo", "FiscalYear", "IsManual"));
+            """, cancellationToken);
         if (await db.ScoreTemplates.AnyAsync(cancellationToken)) return;
         var template = new ScoreTemplate { Name = "品質／資本效率", IsDefault = true };
         template.Rules.AddRange(ScoreEngine.DefaultRules());

@@ -24,7 +24,7 @@ public interface IStockAnalysisService
 {
     Task EnsureCatalogAsync(bool force = false, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<Stock>> SearchAsync(string? query, CancellationToken cancellationToken = default);
-    Task<StockScreenResult> ScreenAsync(decimal minRoce = 20m, decimal minScore = 80m, decimal minCoverage = 100m, int? year = null, string? industryName = null, CompanySizeBand? sizeBand = null, decimal? minTotalAssets = null, CancellationToken cancellationToken = default);
+    Task<StockScreenResult> ScreenAsync(decimal minRoce = 20m, decimal minScore = 80m, decimal minCoverage = 100m, int? year = null, string? industryName = null, CompanySizeBand? sizeBand = null, decimal? minTotalAssets = null, bool requireHistoricalRoce = false, int historicalYears = 10, decimal minHistoricalRoce = 20m, int allowedHistoricalMisses = 1, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<StockAnalysis>> GetWatchlistAsync(CancellationToken cancellationToken = default);
     Task<StockAnalysis?> GetAnalysisAsync(string stockNo, int? year = null, CancellationToken cancellationToken = default);
     Task AddWatchlistAsync(string stockNo, CancellationToken cancellationToken = default);

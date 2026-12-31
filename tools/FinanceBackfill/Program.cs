@@ -250,7 +250,7 @@ sealed record Options(
         string? stock = null;
         int? year = null;
         var latestYear = DateTime.Today.Year - 1;
-        var years = 7;
+        var years = 10;
         var batchSize = 3;
         var delayMilliseconds = 1000;
         var dryRun = false;
@@ -267,7 +267,7 @@ sealed record Options(
                 case "--delay-ms" when i + 1 < args.Length && int.TryParse(args[++i], out var parsedDelay): delayMilliseconds = parsedDelay; break;
                 case "--dry-run": dryRun = true; break;
                 case "--help":
-                    Console.WriteLine("FinanceBackfill [--latest-year 2025 --years 7] [--stock 2882 --year 2025 --dry-run] [--batch-size 3 --delay-ms 1000] [--db PATH]");
+                    Console.WriteLine("FinanceBackfill [--latest-year 2025 --years 10] [--stock 2882 --year 2025 --dry-run] [--batch-size 3 --delay-ms 1000] [--db PATH]");
                     Environment.Exit(0);
                     break;
                 default: throw new ArgumentException($"不支援的參數或缺少值：{args[i]}");

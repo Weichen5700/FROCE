@@ -4,11 +4,11 @@
     ViewData["Title"] = "評分設定";
 }
 <section class="page-heading">
-    <span class="eyebrow">YOUR SCORECARD</span>
-    <h1>讓分數符合你的思考方式</h1>
-    <p>每個指標以五個門檻做分段線性換算。總分可以改，但每一分都保留計算路徑。</p>
+    <h1>評分設定</h1>
+    <p>每個指標以五個門檻做分段線性換算。權重與門檻可調整，每一分都保留計算路徑。</p>
 </section>
-<div class="callout"><strong>權重規則</strong><span>啟用指標的權重合計必須等於 100%。缺資料時依可用權重重算，並顯示覆蓋率。</span></div>
+<div class="callout"><strong>套用範圍</strong><span>儲存後，觀察清單、一般業個股、我的持股與關注及高品質篩選會在讀取時用現有財報重算品質分數與覆蓋率。品質分數門檻的結果可能隨之改變。</span></div>
+<p class="hint">啟用指標的權重合計必須等於 100%。每個指標的五個門檻由小到大填寫。</p>
 <form method="post" class="panel settings-panel">
     <div class="settings-head"><span>啟用</span><span>指標</span><span>權重</span><span>五個門檻（%）</span></div>
     @for (var i = 0; i < Model.Inputs.Count; i++)
@@ -20,18 +20,18 @@
                 <i></i>
             </label>
             <div><strong>@ScoreEngine.Label(Model.Inputs[i].MetricKey)</strong><small>@(Model.Inputs[i].MetricKey == MetricKey.DebtRatio ? "越低越好" : "越高越好")</small></div>
-            <label><input class="number-input" asp-for="Inputs[i].Weight" min="0" max="100" step="1" /><span>%</span></label>
-            <input asp-for="Inputs[i].Thresholds" placeholder="0, 5, 10, 15, 20" />
+            <label><span class="field-caption">權重</span><input class="number-input numeric numeric-rate" asp-for="Inputs[i].Weight" type="number" min="0" max="100" step="any" /><span>%</span></label>
+            <label><span class="field-caption">五個門檻（%）</span><input class="numeric numeric-rate" asp-for="Inputs[i].Thresholds" placeholder="0, 5, 10, 15, 20" /></label>
         </div>
     }
     <div class="form-actions">
         <button class="button button-primary" asp-page-handler="Save" type="submit">儲存評分模板</button>
-        <button class="button" asp-page-handler="Reset" type="submit" data-confirm="確定恢復所有預設權重與門檻？">恢復預設值</button>
+        <button class="button" asp-page-handler="Reset" type="submit" formnovalidate data-confirm="確定恢復所有預設權重與門檻？">恢復預設值</button>
     </div>
 </form>
 <section class="panel">
     <div class="panel-heading"><div><span class="eyebrow">METRIC GUIDE</span><h2>每個指標在看什麼</h2></div></div>
-    <p class="hint">下列配重是預設設計思路，不是唯一標準；你可以在上方調整。權重代表該指標對總分的重要程度，不是財報比率本身。</p>
+    <p class="hint">下列權重是預設設計思路，不是唯一標準；你可以在上方調整。權重代表該指標對總分的重要程度，不是財報比率本身。</p>
     <div class="table-wrap">
         <table class="score-explanation-table">
             <thead><tr><th>指標</th><th>簡易意義</th><th>計算公式</th><th>預設權重的考量</th></tr></thead>
@@ -48,5 +48,5 @@
             </tbody>
         </table>
     </div>
-    <div class="callout"><strong>總分與資料缺漏</strong><span>總分 = Σ（指標分數 × 權重）÷ 可用指標權重總和。預設權重為 ROCE 40%、營業利益率 20%、ROE 15%、負債比 15%、流動比率 10%；缺少指標資料時會按可用權重重算，並以覆蓋率顯示缺漏程度。五個門檻對應 0、25、50、75、100 分，負債比方向相反，門檻間採線性插值。</span></div>
+    <div class="callout"><strong>總分與資料缺漏</strong><span>總分 = Σ（指標分數 × 權重）÷ 可用指標權重總和。預設權重為 ROCE 60%、營業利益率 0%（不計分，可自行啟用）、ROE 15%、負債比 15%、流動比率 10%；缺少指標資料時會按可用權重重算，並以覆蓋率顯示缺漏程度。五個門檻對應 0、25、50、75、100 分，負債比方向相反，門檻間採線性插值。</span></div>
 </section>

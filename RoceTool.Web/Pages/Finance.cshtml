@@ -21,25 +21,26 @@
 <section class="page-heading">
     <span class="eyebrow">FINANCIAL SECTOR</span>
     <h1>金融股比較</h1>
-    <p>一起看股價、配息與 5% 現金殖利率參考，再點公司比較七年資料及獲利組成。</p>
+    <p>一起看股價、配息與 5% 現金殖利率參考，再點公司比較十年資料及獲利組成。</p>
 </section>
 
 <section class="summary-strip screen-summary finance-summary">
-    <div><span>公司名單</span><strong>@Model.CompanyCount.ToString("N0")</strong><small>符合目前搜尋條件</small></div>
-    <div><span>@Model.ReferenceYear 年 EPS 可比較</span><strong>@Model.ComparableEpsCount.ToString("N0")</strong><small>有同年度 EPS 資料</small></div>
-    <div><span>七年 EPS 齊全</span><strong>@Model.CompleteHistoryCount.ToString("N0")</strong><small>@Model.HistoryYears.Last()–@Model.ReferenceYear 各年皆有 EPS</small></div>
-    <div><span>現金殖利率達 5%</span><strong>@Model.TargetCount.ToString("N0")</strong><small>搜尋範圍內；使用最近 7 日內收盤</small></div>
+    <div><span>公司名單</span><strong class="numeric numeric-count">@Model.CompanyCount.ToString("N0")</strong><small>符合目前搜尋條件</small></div>
+    <div><span>@Model.ReferenceYear 年 EPS 可比較</span><strong class="numeric numeric-count">@Model.ComparableEpsCount.ToString("N0")</strong><small>有同年度 EPS 資料</small></div>
+    <div><span>十年 EPS 齊全</span><strong class="numeric numeric-count">@Model.CompleteHistoryCount.ToString("N0")</strong><small>@Model.HistoryYears.Last()–@Model.ReferenceYear 各年皆有 EPS</small></div>
+    <div><span>現金殖利率達 5%</span><strong class="numeric numeric-count">@Model.TargetCount.ToString("N0")</strong><small>搜尋範圍內；使用最近 7 日內收盤</small></div>
 </section>
 
 <section class="panel finance-research-entry">
+    <div class="bank-research-entry"><div><span class="eyebrow">TOP EIGHT BANKS</span><h2>從提問看八大銀行</h2><p>比較 2023–2025 年存放款、獲利與資產品質，再看 2024–2025 年資本金額與 RWA。每項分析保留來源、口徑與下一個待查問題。</p></div><a class="button button-primary" data-no-ajax asp-page="/Finance/Banks">進入銀行分析 →</a></div>
     <div><span class="eyebrow">FINANCIAL RESEARCH</span><h2>從配息往下看獲利與資本</h2>
-        <p class="hint">研究試點逐筆列出業務指標、獲利品質與資本證據。七年年度資料與兩年研究資料的覆蓋不同；尚未完成連續八季及完整可配息現金勾稽。</p></div>
+        <p class="hint">中信金研究涵蓋 2023–2025 三個完整年度，逐筆核對銀行、壽險、獲利品質與資本配息。其他公司依已收錄期間呈現；十年財報與專題研究的覆蓋不同。</p></div>
     @if (Model.ResearchError is string researchError) { <p role="alert">@researchError</p> }
     <div class="finance-research-links">
-    @foreach (var profile in Model.ResearchCompanies.OrderBy(x => x.StockNo))
+    @foreach (var profile in Model.ResearchCompanies.OrderByDescending(x => x.StockNo == "2891").ThenBy(x => x.StockNo))
     {
         <a class="button" data-no-ajax asp-page="/Finance/Details" asp-route-stockNo="@profile.StockNo" asp-fragment="research-summary"
-           asp-route-query="@Model.Query" asp-route-sort="@Model.Sort" asp-route-direction="@Model.Direction" asp-route-onlyTarget="@Model.OnlyTarget">@profile.Name · @profile.AnnualYears 年研究</a>
+           asp-route-query="@Model.Query" asp-route-sort="@Model.Sort" asp-route-direction="@Model.Direction" asp-route-onlyTarget="@Model.OnlyTarget" asp-route-industry="@Model.Industry">@profile.Name · <span class="numeric numeric-count">@profile.AnnualYears</span> 年研究</a>
     }
     </div>
 </section>
@@ -49,24 +50,36 @@
     <input type="hidden" name="Direction" value="@Model.Direction" />
     <div class="finance-search">
         <label><span>搜尋代號或公司</span><input asp-for="Query" placeholder="例如 2881、富邦金" /></label>
+        <label class="finance-industry-filter"><span>金融公司分類</span>
+            <select asp-for="Industry">
+                <option value="all">全部金融股</option>
+                <option value="bank-research">銀行研究對應公司（含上市母公司）</option>
+            </select>
+        </label>
         <label class="finance-target-filter"><input asp-for="OnlyTarget" /> 只看現金殖利率達 5%</label>
         <button class="button button-primary" type="submit">搜尋</button>
-        @if (!string.IsNullOrWhiteSpace(Model.Query))
+        @if (!string.IsNullOrWhiteSpace(Model.Query) || Model.Industry != FinancePageData.AllFinanceCompaniesFilter)
         {
-            <a class="button" asp-page="/Finance" asp-route-sort="@Model.Sort" asp-route-direction="@Model.Direction" asp-route-onlyTarget="@Model.OnlyTarget">清除搜尋</a>
+            <a class="button" asp-page="/Finance" asp-route-sort="@Model.Sort" asp-route-direction="@Model.Direction" asp-route-onlyTarget="@Model.OnlyTarget">清除搜尋與分類</a>
         }
     </div>
+    <p class="hint finance-industry-note">預設顯示銀行研究對應的上市公司，包含上市金控母公司。可切換至全部金融股。</p>
 </form>
 <form method="post" asp-page-handler="Quotes" class="finance-quote-refresh" data-progress-form="refresh">
-    <input type="hidden" asp-for="Query" /><input type="hidden" asp-for="Sort" /><input type="hidden" asp-for="Direction" /><input type="hidden" asp-for="OnlyTarget" />
+    <input type="hidden" asp-for="Query" /><input type="hidden" asp-for="Sort" /><input type="hidden" asp-for="Direction" /><input type="hidden" asp-for="OnlyTarget" /><input type="hidden" asp-for="Industry" />
     <button class="button" type="submit">更新官方股價</button>
     <span class="hint">收盤資料，非盤中即時報價；交易日期與來源逐家公司標示。</span>
 </form>
 
+@if (Model.Industry == FinancePageData.BankResearchCompaniesFilter && !Model.BankIndustryFilterAvailable)
+{
+    <p class="notice notice-error" role="alert">銀行研究對應名單暫時無法載入；請稍後再試，或切回全部金融股。</p>
+}
+
 @if (Model.Items.Count == 0)
 {
     <section class="empty-state compact">
-        <h2>@(Model.OnlyTarget ? "目前沒有符合 5% 現金條件的公司" : "沒有符合的金融業公司")</h2>
+        <h2>@(Model.OnlyTarget ? "目前沒有符合 5% 現金條件的公司" : Model.Industry == FinancePageData.BankResearchCompaniesFilter ? "目前沒有符合條件的銀行研究對應公司" : "沒有符合的金融業公司")</h2>
         <p>可調整搜尋或取消 5% 篩選。缺股利、缺股價／交易日，或價格超過 7 日者不納入 5% 篩選。</p>
     </section>
 }
@@ -87,7 +100,7 @@ else
                             <th scope="col" aria-sort="@Model.AriaSort(column.Key)">
                                 <a class="finance-sort-link @(Model.Sort == column.Key ? "active" : "")"
                                    asp-page="/Finance" asp-route-query="@Model.Query" asp-route-sort="@column.Key"
-                                   asp-route-direction="@Model.NextDirection(column.Key)" asp-route-onlyTarget="@Model.OnlyTarget"
+                                   asp-route-direction="@Model.NextDirection(column.Key)" asp-route-onlyTarget="@Model.OnlyTarget" asp-route-industry="@Model.Industry"
                                    aria-label="@($"依{column.Label}{(Model.NextDirection(column.Key) == "asc" ? "升冪" : "降冪")}排序")">
                                     @column.Label <span aria-hidden="true">@Model.SortIndicator(column.Key)</span>
                                 </a>
@@ -106,34 +119,34 @@ else
                     <tr>
                         <td class="finance-company-cell">
                             <a asp-page="/Finance/Details" asp-route-stockNo="@item.Stock.StockNo" asp-route-year="@Model.ReferenceYear"
-                               asp-route-query="@Model.Query" asp-route-sort="@Model.Sort" asp-route-direction="@Model.Direction" asp-route-onlyTarget="@Model.OnlyTarget">
-                                <strong class="finance-stock-no">@item.Stock.StockNo</strong>
+                               asp-route-query="@Model.Query" asp-route-sort="@Model.Sort" asp-route-direction="@Model.Direction" asp-route-onlyTarget="@Model.OnlyTarget" asp-route-industry="@Model.Industry">
+                                <strong class="finance-stock-no numeric numeric-id">@item.Stock.StockNo</strong>
                                 <span class="finance-company-name">@item.Stock.Name</span>
                             </a>
                         </td>
                         <td><span class="finance-market-tag">@(item.Stock.Market == MarketKind.Listed ? "上市" : "上櫃")</span></td>
                         <td class="finance-quote-cell">
-                            <strong>@(item.Stock.ClosePrice is > 0 ? FinancePageData.Price(item.Stock.ClosePrice) : "—")</strong>
-                            <small>@(item.QuoteTradingDate?.ToString("yyyy-MM-dd") ?? "交易日未標示")</small>
+                            <strong class="numeric numeric-amount" data-tone="@(item.Stock.ClosePrice is > 0 ? null : "missing")">@(item.Stock.ClosePrice is > 0 ? FinancePageData.Price(item.Stock.ClosePrice) : "—")</strong>
+                            <small class="numeric numeric-date">@(item.QuoteTradingDate?.ToString("yyyy-MM-dd") ?? "交易日未標示")</small>
                             @if (FinancePageData.QuoteSourceLink(item.Stock) is string quoteUrl)
                             { <small><a href="@quoteUrl" target="_blank" rel="noopener noreferrer">@(item.Stock.Market == MarketKind.Listed ? "TWSE" : "TPEx") ↗</a></small> }
                         </td>
-                        <td class="finance-primary-value">@(dividend?.CashPerShare?.ToString("0.###") ?? "—")
+                        <td class="finance-primary-value numeric numeric-amount" data-tone="@(dividend?.CashPerShare is null ? "missing" : null)">@(dividend?.CashPerShare?.ToString("0.###") ?? "—")
                             @if (dividend?.DecisionStatus.Contains("擬議") == true) { <small class="finance-eps-meta">含擬議</small> }
                         </td>
-                        <td>@(dividend?.StockPerShare?.ToString("0.###") ?? "—")</td>
+                        <td class="numeric numeric-amount" data-tone="@(dividend?.StockPerShare is null ? "missing" : null)">@(dividend?.StockPerShare?.ToString("0.###") ?? "—")</td>
                         <td class="finance-yield-cell">
-                            <strong>@(item.CashYield(Model.ReferenceYear)?.ToString("N2") ?? "—")</strong>
+                            <strong class="numeric numeric-rate" data-tone="@(item.CashYield(Model.ReferenceYear) is null ? "missing" : null)">@(item.CashYield(Model.ReferenceYear)?.ToString("N2") ?? "—")</strong>
                             @if (item.MeetsCashTarget(Model.ReferenceYear)) { <small class="finance-target-badge">達 5%</small> }
                             else if (item.IsOldQuote()) { <small class="finance-eps-meta">舊收盤參考</small> }
                             @if (dividend?.DecisionStatus.Contains("擬議") == true) { <small class="finance-eps-meta">含擬議股利</small> }
                         </td>
-                        <td>@FinancePageData.Price(item.CashTargetPrice(Model.ReferenceYear))</td>
-                        <td class="finance-primary-value">@(statement?.Eps?.ToString("N2") ?? "—")</td>
-                        <td>@(item.CashPayoutRatio(Model.ReferenceYear)?.ToString("N1") ?? "—")</td>
-                        <td>@(roe?.ToString("N2") ?? "—")</td>
-                        <td>@FinancePageData.Money(statement?.NetIncome)</td>
-                        <td><strong>@item.EpsYearCount(Model.HistoryYears)</strong><span class="finance-eps-meta"> / 7 年</span></td>
+                        <td class="numeric numeric-amount" data-tone="@(item.CashTargetPrice(Model.ReferenceYear) is null ? "missing" : null)">@FinancePageData.Price(item.CashTargetPrice(Model.ReferenceYear))</td>
+                        <td class="finance-primary-value numeric numeric-amount" data-tone="@(statement?.Eps is null ? "missing" : null)">@(statement?.Eps?.ToString("N2") ?? "—")</td>
+                        <td class="numeric numeric-rate" data-tone="@(item.CashPayoutRatio(Model.ReferenceYear) is null ? "missing" : null)">@(item.CashPayoutRatio(Model.ReferenceYear)?.ToString("N1") ?? "—")</td>
+                        <td class="numeric numeric-rate" data-tone="@(roe is null ? "missing" : null)">@(roe?.ToString("N2") ?? "—")</td>
+                        <td class="numeric numeric-amount" data-tone="@(statement?.NetIncome is null ? "missing" : null)">@FinancePageData.Money(statement?.NetIncome)</td>
+                        <td><strong class="numeric numeric-count">@item.EpsYearCount(Model.HistoryYears)</strong><span class="finance-eps-meta"> / 10 年</span></td>
                         <td class="finance-data-status">
                             @if (statement is null)
                             {
@@ -151,7 +164,7 @@ else
                         </td>
                         <td>
                             <a asp-page="/Finance/Details" asp-route-stockNo="@item.Stock.StockNo" asp-route-year="@Model.ReferenceYear"
-                               asp-route-query="@Model.Query" asp-route-sort="@Model.Sort" asp-route-direction="@Model.Direction" asp-route-onlyTarget="@Model.OnlyTarget"
+                               asp-route-query="@Model.Query" asp-route-sort="@Model.Sort" asp-route-direction="@Model.Direction" asp-route-onlyTarget="@Model.OnlyTarget" asp-route-industry="@Model.Industry"
                                aria-label="@($"查看{item.Stock.Name}歷年 EPS 與配息")">年度分析 →</a>
                         </td>
                     </tr>

@@ -23,7 +23,7 @@
             <form method="post" asp-page="/Stocks/Search" asp-page-handler="Add">
                 <input type="hidden" name="stockNo" value="@company.StockNo" />
                 <button class="focus-chip" type="submit">
-                    <strong>@company.StockNo</strong>
+                    <strong class="numeric numeric-id">@company.StockNo</strong>
                     <span>@company.Name</span>
                     <small>@company.Note</small>
                 </button>
@@ -36,14 +36,14 @@
     <section class="empty-state">
         <div class="empty-icon">◎</div>
         <h2>你的觀察清單還是空的</h2>
-        <p>先查一家公司。系統會自動整理最新季資料與近七個完整年度。</p>
+        <p>先查一家公司。系統會自動整理最新季資料與近十個完整年度。</p>
         <a class="button button-primary" asp-page="/Stocks/Search">查詢第一檔股票</a>
     </section>
 }
 else
 {
     <div class="toolbar">
-        <div><strong>@Model.Items.Count</strong> 檔觀察標的</div>
+        <div><strong class="numeric numeric-count">@Model.Items.Count</strong> 檔觀察標的</div>
         <form method="get">
             <label>排序
                 <select name="sort" onchange="this.form.submit()">
@@ -68,11 +68,11 @@ else
                 <div>
                     <span class="market-tag">@(item.Stock.Market == MarketKind.Listed ? "上市" : "上櫃")</span>
                     <span class="industry-tag">@(string.IsNullOrWhiteSpace(item.Stock.IndustryName) ? "未分類" : item.Stock.IndustryName)</span>
-                    <h2><a asp-page="/Stocks/Details" asp-route-stockNo="@item.Stock.StockNo">@item.Stock.StockNo @item.Stock.Name</a></h2>
+                    <h2><a asp-page="/Stocks/Details" asp-route-stockNo="@item.Stock.StockNo"><span class="numeric numeric-id">@item.Stock.StockNo</span> @item.Stock.Name</a></h2>
                 </div>
                 @if (item.Score?.TotalScore is decimal total)
                 {
-                    <div class="score-orb"><strong>@total.ToString("0")</strong><span>分</span></div>
+                    <div class="score-orb"><strong class="numeric numeric-score">@total.ToString("0")</strong><span>分</span></div>
                 }
                 else
                 {
@@ -88,12 +88,12 @@ else
                 <div class="warning-strip">尚無完整年度資料，進入詳情即可抓取</div>
             }
             <div class="metric-row focus-metrics">
-                <div><span>年度</span><strong>@(annual?.FiscalYear.ToString() ?? "—")</strong></div>
-                <div><span>ROCE</span><strong>@(roce?.ToString("N2") ?? "—")%</strong></div>
-                <div><span>EPS</span><strong>@(annual?.Eps?.ToString("N2") ?? "—")</strong></div>
-                <div><span>收盤價</span><strong>@(item.Stock.ClosePrice?.ToString("N2") ?? "—")</strong></div>
-                <div><span>官方本益比（最新）</span><strong>@(item.Stock.PeRatio?.ToString("N2") ?? "—")</strong></div>
-                <div><span>ROE</span><strong>@(roe?.ToString("N2") ?? "—")%</strong></div>
+                <div><span>年度</span><strong class="numeric numeric-date">@(annual?.FiscalYear.ToString() ?? "—")</strong></div>
+                <div><span>ROCE</span><strong class="numeric numeric-rate">@(roce is null ? "—" : $"{roce:N2}%")</strong></div>
+                <div><span>EPS</span><strong class="numeric numeric-amount">@(annual?.Eps?.ToString("N2") ?? "—")</strong></div>
+                <div><span>收盤價</span><strong class="numeric numeric-amount">@(item.Stock.ClosePrice?.ToString("N2") ?? "—")</strong></div>
+                <div><span>官方本益比（最新）</span><strong class="numeric numeric-rate">@(item.Stock.PeRatio?.ToString("N2") ?? "—")</strong></div>
+                <div><span>ROE</span><strong class="numeric numeric-rate">@(roe is null ? "—" : $"{roe:N2}%")</strong></div>
             </div>
             @if (item.AnnualHistory.Count > 0)
             {
@@ -107,10 +107,10 @@ else
                             @foreach (var statement in item.AnnualHistory.OrderByDescending(x => x.FiscalYear))
                             {
                                 <tr>
-                                    <td>@statement.FiscalYear</td>
-                                    <td>@(statement.Eps?.ToString("N2") ?? "—")</td>
-                                    <td data-annual-close="@statement.FiscalYear">—</td>
-                                    <td><strong data-annual-pe="@statement.FiscalYear" data-eps="@statement.Eps">—</strong></td>
+                                    <td class="numeric numeric-date">@statement.FiscalYear</td>
+                                    <td class="numeric numeric-amount">@(statement.Eps?.ToString("N2") ?? "—")</td>
+                                    <td class="numeric numeric-amount" data-annual-close="@statement.FiscalYear">—</td>
+                                    <td><strong class="numeric numeric-rate" data-annual-pe="@statement.FiscalYear" data-eps="@statement.Eps">—</strong></td>
                                 </tr>
                             }
                             </tbody>
@@ -122,7 +122,7 @@ else
             <div class="card-meta-line"><span>資料覆蓋 @(item.Score?.CoveragePercent.ToString("N0") ?? "0")%</span><span>@(annual?.SourceName ?? "尚無完整年度來源")</span></div>
             @if (item.PeerComparison is PeerComparison peer)
             {
-                <div class="peer-line"><span>@peer.IndustryName · @CompanySizeBandLabels.Label(peer.SizeBand)</span><strong>同規模 @peer.SizeRoceRank / @peer.SizeSampleSize</strong><small>投入資本 @((peer.CapitalEmployed / 100000m).ToString("N1")) 億</small></div>
+                <div class="peer-line"><span>@peer.IndustryName · @CompanySizeBandLabels.Label(peer.SizeBand)</span><strong>同規模 <span class="numeric numeric-count">@peer.SizeRoceRank / @peer.SizeSampleSize</span></strong><small>投入資本 <span class="numeric numeric-amount">@((peer.CapitalEmployed / 100000m).ToString("N1")) 億</span></small></div>
             }
             <div class="card-actions">
                 <a asp-page="/Stocks/Details" asp-route-stockNo="@item.Stock.StockNo">查看分析 →</a>

@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "verifiedOn": "2026-10-22",
+  "scopeNote": "中國與印度的來源可追溯八問研究示例。配置意義是研究推論，非官方建議；不同報告的估計／預測版本不混成最新實績。",
+  "countries": [
+    {
+      "code": "CHN",
+      "name": "中國",
+      "asOfDate": "2026-10-22",
+      "summary": "製造與科技供應鏈具規模，但內需、房地產與資本配置仍需修復；較低市場倍數支持研究，不足以取消制度及獲利風險。",
+      "strengths": [
+        "高科技投資與出口仍具支撐。",
+        "市場可透過含多種上市類別的指數承接。",
+        "指數倍數較印度低，具不同價格條件。"
+      ],
+      "weaknesses": [
+        "房地產調整與謹慎消費拖累內需。",
+        "債務、人口與投資效率限制長期成長。",
+        "指數有平台公司集中與市場納入範圍限制。"
+      ],
+      "reviewTriggers": [
+        "內需與房地產改善是否延續到企業獲利，而非只有政策宣布。",
+        "生產力、債務與損失認列是否改善。",
+        "工具成分、可投資範圍或交易條件出現重大變動。"
+      ],
+      "allocationRationale": "定位為有價格吸引力但需限制風險的衛星部位；較低倍數支持保留研究配置，未解的內需與制度條件限制放大權重。5%只是根情境的起始判斷，非資料計算出的最適比重。",
+      "valuation": {
+        "indexName": "MSCI China Index",
+        "asOfDate": "2026-09-30",
+        "priceEarnings": 13.03,
+        "forwardPriceEarnings": 10.15,
+        "priceBook": 1.38,
+        "dividendYieldPercent": 2.43,
+        "basis": "官方指數頁分列P/E及P/E Fwd；股息率為指數值，非ETF實領現金或臺灣稅後報酬。",
+        "sourceIds": [
+          "cn-msci-202609"
+        ]
+      },
+      "proposedInstrument": {
+        "code": "MCHI",
+        "name": "iShares MSCI China ETF",
+        "url": "https://www.ishares.com/us/products/239619/ishares-msci-china-etf",
+        "quoteCurrency": "USD",
+        "benchmark": "MSCI China Index (Net)",
+        "expenseRatioPercent": 0.59,
+        "asOfDate": "2026-10-20",
+        "note": "示例工具，需先確認可用券商、交易與稅務成本；中國企業曝險不因美元掛牌而等同美元避險。工具與指數倍數日期／方法不同，分開展示。",
+        "sourceIds": [
+          "cn-mchi-202610"
+        ]
+      },
+      "questions": [
+        {
+          "id": "Q1",
+          "title": "長期需求",
+          "answer": "內需潛力仍在，近期消費復甦尚不穩。",
+          "strength": "市場規模與出口需求可支撐活動。",
+          "weakness": "房地產調整壓低信心與消費。",
+          "counterEvidence": "消費及企業收入持續改善，或房市再度惡化。",
+          "allocationImplication": "保留成長參與，不把人口規模直接換成大部位。",
+          "sourceIds": [
+            "cn-wb-202607",
+            "cn-imf-202602"
+          ]
+        },
+        {
+          "id": "Q2",
+          "title": "成本與擴張條件",
+          "answer": "投資能力強，關鍵是投入效率。",
+          "strength": "科技與政策投入可推動擴張。",
+          "weakness": "部分投資回報下降與資源錯配。",
+          "counterEvidence": "投資增加能否帶動生產力與企業回報。",
+          "allocationImplication": "要求效率證據，避免只因資本支出高而加碼。",
+          "sourceIds": [
+            "cn-wb-202607",
+            "cn-imf-202602"
+          ]
+        },
+        {
+          "id": "Q3",
+          "title": "瓶頸與替代威脅",
+          "answer": "供應鏈優勢同時面對外部貿易限制。",
+          "strength": "高科技生產與出口具競爭基礎。",
+          "weakness": "關稅及貿易摩擦可能中斷傳導。",
+          "counterEvidence": "出口優勢是否在不同市場仍能維持。",
+          "allocationImplication": "需和其他國家分散，不集中於單一出口敘事。",
+          "sourceIds": [
+            "cn-wb-202607",
+            "cn-imf-202602"
+          ]
+        },
+        {
+          "id": "Q4",
+          "title": "品質與再投資",
+          "answer": "成長韌性不等於高效率股東回報。",
+          "strength": "經濟可在多重衝擊下維持活動。",
+          "weakness": "債務與生產力放緩影響品質。",
+          "counterEvidence": "資本效率、獲利與損失認列改善。",
+          "allocationImplication": "不以GDP成長或低PE取代獲利品質檢查。",
+          "sourceIds": [
+            "cn-imf-202602"
+          ]
+        },
+        {
+          "id": "Q5",
+          "title": "制度與資本配置",
+          "answer": "政策有調整能力，執行與透明度仍重要。",
+          "strength": "政策方向轉向消費與風險處理。",
+          "weakness": "地方債、金融風險及配置偏誤未消失。",
+          "counterEvidence": "債務重整、損失認列與市場化改革落實。",
+          "allocationImplication": "制度風險是限制比重的理由，不靠便宜抵銷。",
+          "sourceIds": [
+            "cn-imf-202602"
+          ]
+        },
+        {
+          "id": "Q6",
+          "title": "新成長可能",
+          "answer": "科技與低碳轉型有機會，須看回報。",
+          "strength": "AI與綠色轉型可開新市場。",
+          "weakness": "人才技能轉換與落地成果有缺口。",
+          "counterEvidence": "新投資能否產生持續營收與現金流。",
+          "allocationImplication": "以衛星參與可能性，不把政策目標當保證。",
+          "sourceIds": [
+            "cn-wb-202607",
+            "cn-imf-202602"
+          ]
+        },
+        {
+          "id": "Q7",
+          "title": "價值捕獲",
+          "answer": "可買到的是特定上市企業組合。",
+          "strength": "MCHI提供對應指數的可檢視工具。",
+          "weakness": "指數範圍及大成分集中不等於整體國運。",
+          "counterEvidence": "工具成分是否仍涵蓋預期受益產業。",
+          "allocationImplication": "用實際工具、費用與重疊曝險限制部位。",
+          "sourceIds": [
+            "cn-msci-202609",
+            "cn-mchi-202610"
+          ]
+        },
+        {
+          "id": "Q8",
+          "title": "價格與安全邊際",
+          "answer": "9月底指數PE13.03，但低倍數不保證低風險。",
+          "strength": "相較印度具較低市場倍數。",
+          "weakness": "產業組成與制度差異可解釋部分折價。",
+          "counterEvidence": "獲利下修、倍數擴張或風險條件改變。",
+          "allocationImplication": "較低價格支持小部位，不能單據此提高至核心。",
+          "sourceIds": [
+            "cn-msci-202609",
+            "in-msci-202609"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "IND",
+      "name": "印度",
+      "asOfDate": "2026-10-22",
+      "summary": "人口、內需與生產力追趕提供長期機會；就業／人力資本、能源與改革執行是限制，市場價格已要求成長兌現。",
+      "strengths": [
+        "人口與所得提升具長期需求基礎。",
+        "投資、技術採用及產業轉型有追趕空間。",
+        "大型中型上市企業可透過指數工具承接。"
+      ],
+      "weaknesses": [
+        "人口紅利須透過人力資本與就業實現。",
+        "能源成本、匯率及行政障礙可能侵蝕成長。",
+        "指數PE與PB高於中國，容錯空間較受限制。"
+      ],
+      "reviewTriggers": [
+        "就業、女性勞參及實質所得能否持續改善。",
+        "能源依賴與法規障礙是否降低。",
+        "指數獲利能否支持估值，工具費用與成分是否改變。"
+      ],
+      "allocationRationale": "定位為長期成長衛星；7%可表達成長參與，但較高估值、能源／匯率與改革風險都限制放大比重。不能用較快GDP成長證明7%優於5%或10%。",
+      "valuation": {
+        "indexName": "MSCI India Index",
+        "asOfDate": "2026-09-30",
+        "priceEarnings": 22,
+        "forwardPriceEarnings": 18.61,
+        "priceBook": 3.1,
+        "dividendYieldPercent": 1.34,
+        "basis": "官方指數頁分列P/E及P/E Fwd；forward是預期獲利口徑，不當已實現值，股息率非ETF稅後現金報酬。",
+        "sourceIds": [
+          "in-msci-202609"
+        ]
+      },
+      "proposedInstrument": {
+        "code": "INDA",
+        "name": "iShares MSCI India ETF",
+        "url": "https://www.ishares.com/us/products/239659/ishares-msci-india-etf",
+        "quoteCurrency": "USD",
+        "benchmark": "MSCI India Index (Net)",
+        "expenseRatioPercent": 0.61,
+        "asOfDate": "2026-10-20",
+        "note": "示例工具，不等於印度全經濟。需確認券商可交易及費用／稅務；美元掛牌不消除印度企業與盧比等底層風險。工具P/E21.62及P/B3.13為10月20日，與9月底指數值分開。",
+        "sourceIds": [
+          "in-inda-202610"
+        ]
+      },
+      "questions": [
+        {
+          "id": "Q1",
+          "title": "長期需求",
+          "answer": "人口與所得追趕有潛力，須轉成就業與消費。",
+          "strength": "長期人口紅利與市場擴大空間。",
+          "weakness": "人力資本及女性就業不足限制實現。",
+          "counterEvidence": "勞參、技能與所得沒有隨成長改善。",
+          "allocationImplication": "給成長參與比重，但不把人口當必然報酬。",
+          "sourceIds": [
+            "in-wb-cem-202502"
+          ]
+        },
+        {
+          "id": "Q2",
+          "title": "成本與擴張條件",
+          "answer": "基建及投資可擴張，執行效率是關鍵。",
+          "strength": "技術採用、基建與投資仍有改善空間。",
+          "weakness": "行政重疊、審批與合規成本拖慢落地。",
+          "counterEvidence": "投資是否改善產出，審批時間是否縮短。",
+          "allocationImplication": "支持分期追蹤，不先替未落地建設付全價。",
+          "sourceIds": [
+            "in-wb-cem-202502",
+            "in-oecd-202606"
+          ]
+        },
+        {
+          "id": "Q3",
+          "title": "瓶頸與替代威脅",
+          "answer": "能源及人才限制不能靠高成長掩蓋。",
+          "strength": "再生能源與技能提升可解除瓶頸。",
+          "weakness": "進口能源與匯率使成本易受外部衝擊。",
+          "counterEvidence": "能源供給、物價及技能缺口持續惡化。",
+          "allocationImplication": "能源與匯率情境列入持有理由及比重上限。",
+          "sourceIds": [
+            "in-oecd-202606",
+            "in-wb-cem-202502"
+          ]
+        },
+        {
+          "id": "Q4",
+          "title": "品質與再投資",
+          "answer": "長期成果要看生產力，不只看投資增加。",
+          "strength": "產業轉型有提升每名勞工產出的空間。",
+          "weakness": "就業仍需由低生產力部門轉移。",
+          "counterEvidence": "投資成長卻沒有產出／每股成果改善。",
+          "allocationImplication": "觀察指數獲利與資本效率，再決定增持。",
+          "sourceIds": [
+            "in-wb-cem-202502",
+            "in-msci-202609"
+          ]
+        },
+        {
+          "id": "Q5",
+          "title": "制度與資本配置",
+          "answer": "改革方向重要，但邦際執行差異需追蹤。",
+          "strength": "法規整合與數位審批可提高效率。",
+          "weakness": "補貼成本與行政障礙壓縮財政及投資空間。",
+          "counterEvidence": "規則簡化、財政效率與執行進度失速。",
+          "allocationImplication": "保留制度折扣，不因政策宣示放大配置。",
+          "sourceIds": [
+            "in-oecd-202606",
+            "in-wb-cem-202502"
+          ]
+        },
+        {
+          "id": "Q6",
+          "title": "新成長可能",
+          "answer": "製造與服務升級有機會，仍需可衡量成果。",
+          "strength": "技術與全球價值鏈參與可帶來新成長。",
+          "weakness": "高所得願景依賴尚待完成的改革。",
+          "counterEvidence": "製造／服務升級無法帶來更好就業與出口。",
+          "allocationImplication": "將機會視為衛星，不當已兌現長期回報。",
+          "sourceIds": [
+            "in-wb-cem-202502"
+          ]
+        },
+        {
+          "id": "Q7",
+          "title": "價值捕獲",
+          "answer": "INDA承接上市大型中型股，不是全國成長。",
+          "strength": "官方成分與工具可供核對。",
+          "weakness": "企業組成、費用及匯率會改變持有人結果。",
+          "counterEvidence": "所選工具與預期受益企業逐漸脫節。",
+          "allocationImplication": "核對成分、費用與既有基金重疊後才配置。",
+          "sourceIds": [
+            "in-msci-202609",
+            "in-inda-202610"
+          ]
+        },
+        {
+          "id": "Q8",
+          "title": "價格與安全邊際",
+          "answer": "9月底PE22.00、PB3.10，成長需持續兌現。",
+          "strength": "可從明確指數估值檢查市場預期。",
+          "weakness": "較高倍數使成長不及預期時較敏感。",
+          "counterEvidence": "獲利下修或估值上升而基本面未跟上。",
+          "allocationImplication": "不因高GDP成長直接給最大權重；控制衛星規模。",
+          "sourceIds": [
+            "in-msci-202609"
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "cn-wb-202607",
+      "title": "World Bank：Rebalancing Growth—China Economic Update",
+      "url": "https://www.worldbank.org/en/news/press-release/2026/07/07/rebalancing-growth-china-economic-update",
+      "asOfDate": "2026-07-07",
+      "publishedOn": "2026-07-07",
+      "note": "報告發布時點的分析；2026／2027成長數字是預測。高科技投資／出口與內需／房地產調整並存，並討論綠色轉型技能缺口。"
+    },
+    {
+      "id": "cn-imf-202602",
+      "title": "IMF：2025 Article IV Consultation with China",
+      "url": "https://www.imf.org/en/news/articles/2026/02/18/pr-26053-china-imf-executive-board-concludes-2025-article-iv-consultation",
+      "asOfDate": "2026-02-18",
+      "publishedOn": "2026-02-18",
+      "note": "2025年度諮商、2026年發布；歷史、估計與展望混合，不能當作2026全年實績或最新WEO。"
+    },
+    {
+      "id": "cn-msci-202609",
+      "title": "MSCI China Index 官方指數資料",
+      "url": "https://www.msci.com/indexes/index/302400/msci-china-index",
+      "asOfDate": "2026-09-30",
+      "publishedOn": null,
+      "note": "指數層級：P/E13.03、forward P/E10.15、P/B1.38、dividend yield2.43%；576檔。含A/H/B股、紅籌/P股及海外上市；A股採部分納入因子，不等於中國全部經濟。"
+    },
+    {
+      "id": "cn-mchi-202610",
+      "title": "iShares MSCI China ETF（MCHI）官方產品頁",
+      "url": "https://www.ishares.com/us/products/239619/ishares-msci-china-etf",
+      "asOfDate": "2026-10-20",
+      "publishedOn": null,
+      "note": "工具層級：追蹤MSCI China Index (Net)，美元掛牌；expense ratio0.59%。頁面工具P/E13.19、P/B1.60為2026-10-20，與MSCI9月底指數值分開。"
+    },
+    {
+      "id": "in-wb-cem-202502",
+      "title": "World Bank：India—Accelerated Reforms Needed for High-Income Status by 2047",
+      "url": "https://www.worldbank.org/en/news/press-release/2025/02/28/india-accelerated-reforms-needed-to-speed-up-growth-and-achieve-high-income-status-by-2047",
+      "asOfDate": "2025-02-28",
+      "publishedOn": "2025-02-28",
+      "note": "長期條件研究；2047高所得、投資率及勞參目標是情境／改革要求，不是已達成成果或預測保證。"
+    },
+    {
+      "id": "in-oecd-202606",
+      "title": "OECD Economic Outlook 2026 Issue 1：India",
+      "url": "https://www.oecd.org/en/publications/2026/06/oecd-economic-outlook-volume-2026-issue-1_8be0dba6/full-report/india_8fcb911b.html",
+      "asOfDate": null,
+      "publishedOn": null,
+      "note": "2026年6月版；FY2026-27／FY2027-28成長6.3%／6.4%是預測，印度財政年度不與曆年混比。包含能源、匯率、行政成本與財政風險分析；確切發布日未在本輪核實。"
+    },
+    {
+      "id": "in-msci-202609",
+      "title": "MSCI India Index 官方指數資料",
+      "url": "https://www.msci.com/indexes/index/935600/msci-india-index",
+      "asOfDate": "2026-09-30",
+      "publishedOn": null,
+      "note": "指數層級：P/E22.00、forward P/E18.61、P/B3.10、dividend yield1.34%；165檔大型／中型股，約85%印度股票市場覆蓋。"
+    },
+    {
+      "id": "in-inda-202610",
+      "title": "iShares MSCI India ETF（INDA）官方產品頁",
+      "url": "https://www.ishares.com/us/products/239659/ishares-msci-india-etf",
+      "asOfDate": "2026-10-20",
+      "publishedOn": null,
+      "note": "工具層級：追蹤MSCI India Index (Net)，美元掛牌；expense ratio0.61%。工具P/E21.62、P/B3.13為2026-10-20，不能互套9月底指數比率。"
+    }
+  ]
+}

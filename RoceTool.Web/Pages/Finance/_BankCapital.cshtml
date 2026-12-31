@@ -1,0 +1,31 @@
+@model RoceTool.Web.Pages.Finance.BanksModel
+@using BankPage = RoceTool.Web.Pages.Finance.BanksModel
+<section class="panel bank-capital-panel" id="bank-capital">
+    <div class="panel-heading"><div><span class="eyebrow">CAPITAL & RISK-WEIGHTED ASSETS</span><h2>資本金額與 RWA：比率為什麼變？</h2></div><span class="source-pill">本行第三支柱／資本揭露</span></div>
+    <p>分開看最主要吸收損失的 CET1 資本，以及風險性資產 RWA。先列兩期金額，再做同份報告口徑的算術拆解。</p>
+    <p class="source-note">本區使用銀行年終資本揭露的金額及比率，不與上方央行原期統計互換。2025 年的監理計算規定可能改變，差值包含制度影響。</p>
+    @if (Model.CapitalError is string error) { <p role="alert">@error</p> }
+    <div class="bank-capital-metrics">
+        @foreach (var comparison in Model.CapitalComparisons)
+        {
+            <partial name="/Pages/Finance/_MetricComparison.cshtml" model="comparison" />
+        }
+    </div>
+    @if (Model.Bridge is BankCapitalBridge bridge && bridge.Available)
+    {
+        <div class="bank-capital-bridge">
+            <h3>由金額重算 CET1 比率</h3>
+            <div class="bank-bridge-results">
+                <div><span>前期 → 本期</span><strong class="numeric numeric-rate">@bridge.PreviousRatio?.ToString("0.00")% → @bridge.CurrentRatio?.ToString("0.00")%</strong><small>CET1 資本金額 ÷ RWA × 100%</small></div>
+                <div><span>資本金額變動項</span><strong class="numeric" data-tone="@NumberPresentation.Tone(bridge.CapitalEffectPoints, "0.####")">@BankPage.Signed(bridge.CapitalEffectPoints)</strong><small>個百分點，先固定前期 RWA</small></div>
+                <div><span>RWA 變動項</span><strong class="numeric" data-tone="@NumberPresentation.Tone(bridge.RwaEffectPoints, "0.####")">@BankPage.Signed(bridge.RwaEffectPoints)</strong><small>個百分點，再套用本期 RWA</small></div>
+                <div><span>比率總變動</span><strong class="numeric" data-tone="@NumberPresentation.Tone(bridge.TotalChangePoints, "0.####")">@BankPage.Signed(bridge.TotalChangePoints)</strong><small>個百分點，兩項加總</small></div>
+            </div>
+            <details><summary>拆解公式與限制</summary>
+                <p>資本金額變動項 =（本期 CET1 − 前期 CET1）÷ 前期 RWA × 100%；RWA 變動項 = 本期 CET1 ÷ 本期 RWA × 100% − 本期 CET1 ÷ 前期 RWA × 100%。</p>
+                <p>@bridge.Message</p><p>依顯示金額重算，與官方四捨五入的比率可能有差。這裡未完成子公司上繳、母公司現金與可分配盈餘的調節，不產生「可提高配息」結論。</p>
+            </details>
+        </div>
+    }
+    else { <p class="finance-derived-reason">@(Model.Bridge?.Message ?? "尚未建立可比較的資本金額與 RWA。")</p> }
+</section>

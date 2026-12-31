@@ -6,11 +6,11 @@
 <section class="page-heading">
     <span class="eyebrow">DATA PROVENANCE</span>
     <h1>知道每個數字從哪裡來</h1>
-    <p>官方資料優先，CSV 補洞。不同來源不會悄悄混成同一張財報。</p>
+    <p>官方資料優先，CSV 補充資料。不同來源各自保留，不會混成同一張財報。</p>
 </section>
 <section class="summary-strip">
-    <div><span>公司清單</span><strong>@Model.StockCount.ToString("N0")</strong></div>
-    <div><span>財報紀錄</span><strong>@Model.StatementCount.ToString("N0")</strong></div>
+    <div><span>公司清單</span><strong class="numeric numeric-count">@Model.StockCount.ToString("N0")</strong></div>
+    <div><span>財報紀錄</span><strong class="numeric numeric-count">@Model.StatementCount.ToString("N0")</strong></div>
     <div><span>資料庫</span><strong>SQLite</strong></div>
 </section>
 <section class="panel data-export-panel">
@@ -23,7 +23,7 @@
     {
         <form method="get" class="data-export-form">
             <label for="FiscalYear">財報年度</label>
-            <select asp-for="FiscalYear" id="FiscalYear">
+            <select class="numeric numeric-date" asp-for="FiscalYear" id="FiscalYear">
                 @foreach (var year in Model.FinancialYears)
                 {
                     <option value="@year">@year 年</option>
@@ -31,7 +31,7 @@
             </select>
             <button class="button button-primary" asp-page-handler="Export" type="submit">匯出 CSV</button>
         </form>
-        <p class="hint">匯出所選年度的 FY 與 YTD 財報列，包含不同資料來源；金額單位為新台幣千元，格式可再匯入本頁。</p>
+        <p class="hint">匯出所選年度的 FY 與 YTD 財報列，包含不同資料來源；金額單位為新臺幣千元，格式可再匯入本頁。</p>
     }
 </section>
 <section class="two-column data-columns">
@@ -51,13 +51,14 @@
                 <button class="button button-primary" name="mode" value="import" type="submit">驗證並匯入</button>
             </div>
         </form>
-        <p class="hint">金額可用 TWD、ThousandTWD 或 MillionTWD；資料庫統一保存為新台幣千元。股數欄位維持「股」。</p>
+        <p class="hint">金額可用 TWD、ThousandTWD 或 MillionTWD；資料庫統一保存為新臺幣千元。股數欄位維持「股」。</p>
     </article>
 </section>
 @if (Model.Preview is not null)
 {
     <section class="panel">
-        <div class="panel-heading"><h2>CSV 預覽</h2><span>@Model.Preview.Rows.Count 筆可匯入 · @Model.Preview.Errors.Count 個錯誤</span></div>
+        <div class="panel-heading"><h2>CSV 預覽</h2><span><b class="numeric numeric-count">@Model.Preview.Rows.Count</b> 筆可匯入 · <b class="numeric numeric-count">@Model.Preview.Errors.Count</b> 個錯誤</span></div>
+        <p class="hint">下表金額為新臺幣千元；FCF／股為元。缺少資料以「—」顯示。</p>
         @if (Model.Preview.Errors.Count > 0)
         {
             <ul class="error-list">@foreach (var error in Model.Preview.Errors) { <li>@error</li> }</ul>
@@ -66,7 +67,7 @@
             <table><thead><tr><th>股票</th><th>期間</th><th>營業利益</th><th>營業現金流</th><th>PPE 資本支出</th><th>FCF/股</th><th>來源</th></tr></thead>
             <tbody>@foreach (var row in Model.Preview.Rows.Take(30)) {
                 var cashFlow = FinancialCalculator.CalculateFreeCashFlow(row);
-                <tr><td>@row.StockNo</td><td>@row.FiscalYear @row.Period</td><td>@row.OperatingIncome?.ToString("N0")</td><td>@row.OperatingCashFlow?.ToString("N0")</td><td>@cashFlow.CapitalExpenditure?.ToString("N0")</td><td>@cashFlow.FreeCashFlowPerShare?.ToString("N2")</td><td>@row.SourceName</td></tr>
+                <tr><td class="numeric numeric-id">@row.StockNo</td><td class="numeric numeric-date">@row.FiscalYear @row.Period</td><td class="numeric numeric-amount">@(row.OperatingIncome?.ToString("N0") ?? "—")</td><td class="numeric numeric-amount">@(row.OperatingCashFlow?.ToString("N0") ?? "—")</td><td class="numeric numeric-amount">@(cashFlow.CapitalExpenditure?.ToString("N0") ?? "—")</td><td class="numeric numeric-amount">@(cashFlow.FreeCashFlowPerShare?.ToString("N2") ?? "—")</td><td>@row.SourceName</td></tr>
             }</tbody></table>
         </div>
     </section>

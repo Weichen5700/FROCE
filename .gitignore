@@ -19,3 +19,7 @@ __pycache__/
 *.pyc
 **/target/
 /RoceTool.PublicSite/
+
+# model-check generated data
+tools/model-check/cache/
+tools/model-check/model_check_data.csv

@@ -20,9 +20,11 @@ public static class ResearchQueueStatuses
 
 public sealed class ResearchQueueEntry
 {
+    public string Market { get; set; } = "TW";
     public string StockNo { get; set; } = "";
     public string CompanyName { get; set; } = "";
     public string Reason { get; set; } = "";
+    public string TradingNote { get; set; } = "";
     public string Status { get; set; } = ResearchQueueStatuses.ToReview;
     public DateOnly? NextReviewOn { get; set; }
     public DateTime AddedAt { get; set; } = DateTime.UtcNow;

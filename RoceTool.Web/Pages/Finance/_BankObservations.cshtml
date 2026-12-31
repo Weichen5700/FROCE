@@ -1,0 +1,32 @@
+@model BankResearchProfile
+@{ var years = Model.Years.ToArray(); }
+<div class="table-wrap bank-observations-table" tabindex="0" role="region" aria-label="銀行歷年原始資料，可橫向捲動">
+    <table>
+        <thead><tr><th scope="col">指標與來源範圍</th>@foreach (var year in years) { <th scope="col" class="numeric numeric-date">@year</th> }</tr></thead>
+        <tbody>
+        @foreach (var group in Model.AllObservations.GroupBy(x => new { x.MetricId, x.Metric, x.Entity, x.Unit, x.Basis }))
+        {
+            <tr><th scope="row"><strong>@group.Key.Metric</strong><small>@group.Key.Unit</small><small>@group.Key.Entity</small><small>@group.Key.Basis</small></th>
+                @foreach (var year in years)
+                {
+                    <td>
+                        @if (!group.Any(x => x.Period == $"{year}FY")) { <span class="finance-missing">未收錄</span> }
+                        @foreach (var observation in group.Where(x => x.Period == $"{year}FY"))
+                        {
+                            <strong class="numeric @(observation.Unit == "%" ? "numeric-rate" : "numeric-amount")" data-tone="@(observation.Value is null ? "missing" : null)">@(observation.Value?.ToString("#,##0.####") ?? "未量化")</strong>
+                            <details class="finance-derived-source"><summary>@year 原檔與註腳</summary>
+                                <p>@observation.Meaning</p><p>@observation.AccountingRegime</p>
+                                <p>@observation.Caveat</p>
+                                <a href="@observation.SourceUrl" target="_blank" rel="noopener noreferrer">@observation.SourceName · @observation.SourcePage ↗</a>
+                                <small>資料截至 <span class="numeric numeric-date">@(observation.AsOfDate?.ToString("yyyy-MM-dd") ?? "未知")</span>；公布 <span class="numeric numeric-date">@(observation.PublishedOn?.ToString("yyyy-MM-dd") ?? "未知")</span></small>
+                                <small>版本：@observation.SourceVersion</small>
+                                @if (!string.IsNullOrEmpty(observation.ComparisonSeries)) { <small>已複核序列：@observation.ComparisonSeries</small> }
+                            </details>
+                        }
+                    </td>
+                }
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -7,7 +7,7 @@ using RoceTool.Infrastructure;
 namespace RoceTool.Web.Pages.Finance;
 
 public sealed class DetailsModel(RoceDbContext db, MopsDividendProvider? dividendProvider = null,
-    FinanceResearchStore? research = null) : PageModel
+    FinanceResearchStore? research = null, BankResearchStore? banks = null) : PageModel
 {
     [BindProperty(SupportsGet = true)] public string StockNo { get; set; } = "";
     [BindProperty(SupportsGet = true)] public int? Year { get; set; }
@@ -15,6 +15,7 @@ public sealed class DetailsModel(RoceDbContext db, MopsDividendProvider? dividen
     [BindProperty(SupportsGet = true)] public string? Sort { get; set; }
     [BindProperty(SupportsGet = true)] public string? Direction { get; set; }
     [BindProperty(SupportsGet = true)] public bool OnlyTarget { get; set; }
+    [BindProperty(SupportsGet = true)] public string? Industry { get; set; }
     [BindProperty(SupportsGet = true)] public int? ScenarioYear { get; set; }
     [BindProperty(SupportsGet = true)] public decimal ScenarioChange { get; set; }
     [BindProperty(SupportsGet = true)] public decimal TargetYield { get; set; } = 5m;
@@ -31,6 +32,9 @@ public sealed class DetailsModel(RoceDbContext db, MopsDividendProvider? dividen
     public FinanceResearchCompany? Research => research?.Companies.GetValueOrDefault(StockNo);
     public string? ResearchError => research?.Error;
     public DateOnly? ResearchVerifiedOn => research?.VerifiedOn;
+    public IReadOnlyList<FinanceAnalysisCard> AnalysisCards { get; private set; } = [];
+    public IReadOnlyList<BankResearchProfile> BankProfiles => banks?.Banks.Where(x => x.Bank.StockNo == StockNo).ToArray() ?? [];
+    public int AnalysisYear { get; private set; }
     public bool ScenarioInputValid { get; private set; }
     public IReadOnlyList<DividendScenario> Scenarios { get; private set; } = [];
 
@@ -58,12 +62,18 @@ public sealed class DetailsModel(RoceDbContext db, MopsDividendProvider? dividen
                 .Select(change => FinanceResearchCalculator.DividendScenario(baseCash, price, change, TargetYield)).ToArray();
         }
         Year ??= ReferenceYear;
+        var researchYears = Research?.Observations.Where(x => x.Period.EndsWith("FY", StringComparison.Ordinal))
+            .Select(x => x.AsOfDate?.Year).OfType<int>().Distinct().ToArray() ?? [];
+        AnalysisYear = researchYears.Contains(Year.Value) ? Year.Value : researchYears.DefaultIfEmpty(ReferenceYear).Max();
+        AnalysisCards = Research is null ? [] : FinanceAnalysisCalculator.BuildCards(Research, AnalysisYear);
         Query = Query?.Trim();
         Sort = FinancePageData.NormalizeSort(Sort);
         Direction = FinancePageData.NormalizeDirection(Direction, Sort);
+        Industry = FinancePageData.NormalizeIndustryFilter(Industry);
         SubsidiaryIncomes = await db.FinancialSubsidiaryIncomes.AsNoTracking().Where(x => x.StockNo == StockNo)
             .OrderByDescending(x => x.FiscalYear).ThenBy(x => x.EntityName).ToListAsync(cancellationToken);
-        var comparison = FinancePageData.Companies(db);
+        var bankStockNos = banks?.Banks.Select(x => x.Bank.StockNo).OfType<string>() ?? [];
+        var comparison = FinancePageData.FilterByIndustry(FinancePageData.Companies(db), Industry, bankStockNos);
         if (!string.IsNullOrWhiteSpace(Query))
             comparison = comparison.Where(x => x.StockNo.Contains(Query) || x.Name.Contains(Query) || x.IndustryName.Contains(Query));
         var stocks = await comparison.ToListAsync(cancellationToken);
@@ -109,7 +119,7 @@ public sealed class DetailsModel(RoceDbContext db, MopsDividendProvider? dividen
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         { TempData["Error"] = "官方股利查詢暫時失敗，既有資料已保留，請稍後再試。"; }
-        return RedirectToPage(new { stockNo = StockNo, year = Year, query = Query, sort = Sort, direction = Direction, onlyTarget = OnlyTarget,
+        return RedirectToPage(new { stockNo = StockNo, year = Year, query = Query, sort = Sort, direction = Direction, onlyTarget = OnlyTarget, industry = Industry,
             scenarioYear = ScenarioYear, scenarioChange = ScenarioChange, targetYield = TargetYield });
     }
 }

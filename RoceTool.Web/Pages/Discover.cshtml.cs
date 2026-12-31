@@ -1,75 +1,115 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using RoceTool.Core;
+using RoceTool.Infrastructure;
 
 namespace RoceTool.Web.Pages;
 
-public sealed class DiscoverModel(IStockAnalysisService service, IWebHostEnvironment env) : PageModel
+public sealed class DiscoverModel(IStockAnalysisService service, IWebHostEnvironment env, RoceDbContext db) : PageModel
 {
-    [BindProperty] public string TargetsInput { get; set; } = ""; // 格式: 2330,來源,筆記\n2454,來源,筆記
+    [BindProperty] public string? TargetsInput { get; set; }
     [BindProperty] public decimal MinRoce { get; set; } = 20m;
     [BindProperty] public decimal? MinScore { get; set; }
 
-    public ExternalTargetSettings Settings { get; private set; } = new();
+    public DateTime? LastComparedAt { get; private set; }
     public ExternalTargetVerificationResult? Result { get; private set; }
     public IReadOnlyList<ExternalTargetVerificationItem> Items { get; private set; } = [];
-    public int UnverifiedCount => Result is null ? 0 : Math.Max(0, Result.TotalTargets - Result.VerifiedCount);
+    public IReadOnlyList<ExternalTarget> UnmatchedTargets { get; private set; } = [];
+    public HashSet<string> WatchedStockNos { get; private set; } = [];
+    private string DataDirectory => Path.Combine(env.ContentRootPath, "App_Data");
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
-        var dataDirectory = Path.Combine(env.ContentRootPath, "App_Data");
-        Settings = ExternalTargetStateFile.Load(dataDirectory);
-        MinRoce = Settings.MinRoce;
-        MinScore = Settings.MinScore;
+        var settings = ExternalTargetStateFile.Load(DataDirectory);
+        MinRoce = settings.MinRoce;
+        MinScore = settings.MinScore;
+        TargetsInput = string.Join("\n", settings.Targets.Select(t =>
+            string.IsNullOrEmpty(t.Note) && string.IsNullOrEmpty(t.Source)
+                ? t.StockNo : $"{t.StockNo},{t.Source},{t.Note}"));
+        LastComparedAt = settings.LastVerifiedAt;
 
-        // 將現有標的轉換為輸入格式
-        TargetsInput = string.Join("\n", Settings.Targets.Select(t =>
-            $"{t.StockNo},{t.Source},{t.Note}"));
-
-        await Task.CompletedTask;
+        if (LastComparedAt is not null && settings.Targets.Count > 0)
+            await LoadComparisonAsync(settings, cancellationToken);
     }
 
-    public async Task<IActionResult> OnPostVerifyAsync(CancellationToken cancellationToken)
+    public IActionResult OnPostSave() => SaveList(compare: false);
+
+    public IActionResult OnPostVerify() => SaveList(compare: true);
+
+    public async Task<IActionResult> OnPostWatchAsync(string? stockNo, CancellationToken cancellationToken)
     {
-        MinRoce = Math.Clamp(MinRoce, 0m, 1000m);
-        if (MinScore is decimal score) MinScore = Math.Clamp(score, 0m, 100m);
-
-        var settings = new ExternalTargetSettings
+        var settings = ExternalTargetStateFile.Load(DataDirectory);
+        if (stockNo is null || !settings.Targets.Any(x => x.StockNo == stockNo)
+            || !await db.Stocks.AnyAsync(x => x.StockNo == stockNo, cancellationToken))
+            TempData["Error"] = "本機公司清單找不到這筆標的，請重新比對。";
+        else
         {
-            MinRoce = MinRoce,
-            MinScore = MinScore,
-            Targets = ParseTargetsInput(TargetsInput)
-        };
-
-        Result = await service.VerifyExternalTargetsAsync(settings, cancellationToken);
-        settings.LastVerifiedAt = DateTime.UtcNow;
-        var dataDirectory = Path.Combine(env.ContentRootPath, "App_Data");
-        ExternalTargetStateFile.Save(dataDirectory, settings);
-
-        Items = Result.Items.OrderByDescending(x => x.MeetsRoceCriteria && x.MeetsScoreCriteria)
-            .ThenByDescending(x => x.AnnualRoce ?? 0).ToList();
-        Settings = settings;
-        return Page();
+            await service.AddWatchlistAsync(stockNo, cancellationToken);
+            TempData["Message"] = $"{stockNo} 已加入觀察清單。";
+        }
+        return RedirectToComparison();
     }
 
-    private static List<ExternalTarget> ParseTargetsInput(string input)
+    private IActionResult SaveList(bool compare)
     {
-        var targets = new List<ExternalTarget>();
-        if (string.IsNullOrWhiteSpace(input)) return targets;
+        if (MinRoce is < 0 or > 1000 || MinScore is < 0 or > 100)
+            ModelState.AddModelError(string.Empty, "請確認 ROCE 與品質分數的門檻。");
+        if (!ModelState.IsValid) return Page();
 
-        foreach (var line in input.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        var targets = ParseTargetsInput(TargetsInput);
+        try
         {
-            var parts = line.Split(',', StringSplitOptions.TrimEntries);
-            if (parts.Length == 0 || string.IsNullOrWhiteSpace(parts[0])) continue;
-
-            targets.Add(new ExternalTarget
+            ExternalTargetStateFile.Save(DataDirectory, new ExternalTargetSettings
             {
-                StockNo = parts[0].Trim(),
-                Source = parts.Length > 1 ? parts[1].Trim() : "",
-                Note = parts.Length > 2 ? string.Join(",", parts.Skip(2)).Trim() : ""
+                MinRoce = MinRoce,
+                MinScore = MinScore,
+                Targets = targets,
+                LastVerifiedAt = compare && targets.Count > 0 ? DateTime.UtcNow : null
             });
         }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ModelState.AddModelError(string.Empty, "無法儲存名單。請確認本機資料目錄可以寫入。");
+            return Page();
+        }
 
+        if (compare && targets.Count > 0) return RedirectToComparison();
+        TempData["Message"] = $"名單已儲存，共 {targets.Count} 筆。";
+        return RedirectToPage();
+    }
+
+    private IActionResult RedirectToComparison() =>
+        RedirectToPage("/Discover", pageHandler: null, routeValues: null, fragment: "comparison-results");
+
+    private async Task LoadComparisonAsync(ExternalTargetSettings settings, CancellationToken cancellationToken)
+    {
+        Result = await service.VerifyExternalTargetsAsync(settings, cancellationToken);
+        Items = Result.Items.OrderByDescending(x => x.MeetsRoceCriteria && x.MeetsScoreCriteria)
+            .ThenByDescending(x => x.AnnualRoce).ToArray();
+        var matched = Items.Select(x => x.Stock.StockNo).ToHashSet(StringComparer.Ordinal);
+        UnmatchedTargets = settings.Targets.Where(x => !matched.Contains(x.StockNo)).ToArray();
+        var stockNos = matched.ToArray();
+        var watched = await db.Watchlist.AsNoTracking().Where(x => stockNos.Contains(x.StockNo))
+            .Select(x => x.StockNo).ToListAsync(cancellationToken);
+        WatchedStockNos = watched.ToHashSet(StringComparer.Ordinal);
+    }
+
+    private static List<ExternalTarget> ParseTargetsInput(string? input)
+    {
+        if (string.IsNullOrWhiteSpace(input)) return [];
+        var targets = new List<ExternalTarget>();
+        foreach (var line in input.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var parts = line.Split([',', '，'], 3, StringSplitOptions.TrimEntries);
+            if (string.IsNullOrWhiteSpace(parts[0])) continue;
+            targets.Add(new ExternalTarget
+            {
+                StockNo = parts[0].ToUpperInvariant(),
+                Source = parts.Length > 1 ? parts[1] : "",
+                Note = parts.Length > 2 ? parts[2] : ""
+            });
+        }
         return targets;
     }
 }

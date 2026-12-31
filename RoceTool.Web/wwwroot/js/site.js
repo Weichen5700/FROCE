@@ -3,8 +3,11 @@
   let renderedPage = window.location.pathname + window.location.search;
   let scanPollTimer = null;
   let scanPollController = null;
+  let frameworkChapters = [];
+  let chapterScrollFrame = 0;
   const financialRefreshStarted = new Set();
   const mainSelector = "main.shell";
+  const topbar = document.querySelector(".topbar");
   const navigationStatus = document.getElementById("page-navigation-status");
 
   document.addEventListener("click", (event) => {
@@ -22,9 +25,15 @@
         link.target || link.hasAttribute("download") || link.dataset.noAjax !== undefined) return;
 
     const destination = new URL(link.href, window.location.href);
-    if (destination.origin !== window.location.origin ||
-        (destination.pathname === window.location.pathname &&
-         destination.search === window.location.search && destination.hash)) return;
+    if (destination.origin !== window.location.origin) return;
+    if (destination.pathname === window.location.pathname &&
+        destination.search === window.location.search && destination.hash) {
+      if (destination.hash === window.location.hash && link.closest(".framework-section-links")) {
+        event.preventDefault();
+        document.getElementById(destination.hash.slice(1))?.scrollIntoView();
+      }
+      return;
+    }
 
     event.preventDefault();
     navigate(destination.href, { history: "push" });
@@ -39,7 +48,8 @@
     if (method !== "GET" && method !== "POST") return;
 
     const submitter = event.submitter;
-    const destination = new URL(form.action || window.location.href, window.location.href);
+    const action = submitter?.hasAttribute("formaction") ? submitter.formAction : form.action;
+    const destination = new URL(action || window.location.href, window.location.href);
     if (destination.origin !== window.location.origin) return;
 
     event.preventDefault();
@@ -59,6 +69,11 @@
     navigate(destination.href, { method: "POST", body: data, history: "push" });
   }, true);
 
+  document.addEventListener("input", (event) => {
+    if (event.target instanceof HTMLInputElement && event.target.dataset.numberKind === "change")
+      updateChangeInput(event.target);
+  });
+
   window.addEventListener("popstate", (event) => {
     // Native same-page anchors also raise popstate; keep the current content and let them scroll.
     if (renderedPage === window.location.pathname + window.location.search && window.location.hash) {
@@ -68,6 +83,14 @@
   });
 
   window.addEventListener("DOMContentLoaded", () => initializePage(document.querySelector(mainSelector)));
+  window.addEventListener("scroll", scheduleChapterUpdate, { passive: true });
+  window.addEventListener("resize", scheduleChapterUpdate);
+  if (topbar) {
+    new ResizeObserver(() => {
+      document.documentElement.style.setProperty("--site-header-height", `${topbar.offsetHeight}px`);
+      scheduleChapterUpdate();
+    }).observe(topbar);
+  }
   window.roceNavigate = (url, replace = false) =>
     navigate(url, { history: replace ? "replace" : "push" });
 
@@ -141,11 +164,164 @@
 
   function initializePage(root) {
     if (!root) return;
+    updateNavigation();
+    const chapterNav = initializeFrameworkLayout(root);
+    frameworkChapters = Array.from(chapterNav?.querySelectorAll("a[href^='#']") ?? [], link => ({
+      link,
+      section: document.getElementById(link.hash.slice(1))
+    })).filter(chapter => chapter.section);
+    scheduleChapterUpdate();
+    initializeScreenHistory(root);
+    for (const input of root.querySelectorAll('input[data-number-kind="change"]')) updateChangeInput(input);
     const scanPanel = root.querySelector("[data-scan-panel]");
     if (scanPanel) startScanStatusPolling(scanPanel);
     for (const notice of root.querySelectorAll("[data-auto-financial-refresh-stock]")) loadMissingFinancialData(notice);
     for (const panel of root.querySelectorAll("[data-price-data-stock]")) loadDetailPrices(panel);
     for (const details of root.querySelectorAll("details[data-annual-prices-stock][open]")) loadWatchlistPrices(details);
+  }
+
+  function initializeScreenHistory(root) {
+    const fields = root.querySelector(".historical-filter-grid");
+    if (!fields) return;
+    const enabled = fields.querySelector('input[type="checkbox"]');
+    const years = fields.querySelector("#HistoricalYears");
+    const misses = fields.querySelector("#AllowedHistoricalMisses");
+    const minimum = fields.querySelector("#MinHistoricalRoce");
+    if (!enabled || !years || !misses || !minimum) return;
+
+    if (!fields.closest(".screen-history")) {
+      // Keep strict filtering available in the running view until the next server restart.
+      const queryKeys = Array.from(new URLSearchParams(window.location.search).keys());
+      if (!enabled.checked && !queryKeys.some(key => key.toLowerCase() === "allowedhistoricalmisses")) misses.value = "0";
+      updateLegacyScreenHistory(root, fields, enabled, years, misses, minimum);
+    }
+
+    const limitMisses = () => {
+      const count = years.valueAsNumber;
+      if (!Number.isInteger(count) || count < 1 || count > 10) return;
+      misses.max = String(count - 1);
+      if (misses.valueAsNumber >= count) misses.value = misses.max;
+    };
+    limitMisses();
+    fields.addEventListener("input", event => {
+      if (event.target === years) limitMisses();
+      if (event.target !== enabled) enabled.checked = true;
+    });
+  }
+
+  function updateLegacyScreenHistory(root, fields, enabled, years, misses, minimum) {
+    const form = fields.closest("form");
+    const submit = form.querySelector('button[type="submit"]');
+    const section = document.createElement("section");
+    section.className = "screen-history";
+    section.setAttribute("aria-labelledby", "screen-history-title");
+    const title = document.createElement("h2");
+    title.id = "screen-history-title";
+    title.textContent = "ROCE 連續達標";
+    const hint = document.createElement("p");
+    hint.className = "screen-history-hint";
+    hint.textContent = "從選定的完整年度往回算。允許未達為 0 年時，每年都須達標。期間內每年都須有 ROCE 資料。";
+    const labels = new Map([[enabled, "啟用多年度篩選"], [years, "檢查年數"], [minimum, "每年最低 ROCE"], [misses, "允許未達年數"]]);
+    for (const [input, label] of labels) input.closest("label").querySelector("span").textContent = label;
+    fields.before(section);
+    section.append(title, hint, fields);
+    const actions = document.createElement("div");
+    actions.className = "screen-filter-actions";
+    actions.append(submit);
+    form.append(actions);
+    const oldHint = root.querySelector(".size-note + .hint");
+    if (oldHint?.textContent.startsWith("歷史篩選")) oldHint.remove();
+
+    if (!enabled.checked) return;
+    const summary = document.createElement("p");
+    summary.className = "screen-history-result";
+    const strict = misses.value === "0";
+    const rule = strict ? "逐年達標" : `允許 ${misses.value} 年未達`;
+    const anchor = Number(form.querySelector("#Year")?.value);
+    const start = anchor - years.valueAsNumber + 1;
+    const period = anchor > 0 ? (start === anchor ? `${anchor} 年` : `${start}–${anchor} 年`) : `最近 ${years.value} 年`;
+    const count = root.querySelector(".screen-summary > div:first-child strong")?.textContent.trim();
+    summary.textContent = `${period} ${rule} · 年度 ROCE ≥ ${minimum.value}%`;
+    if (count) summary.append(` · 通過 ${count} 家`);
+    actions.prepend(summary);
+    const heading = Array.from(root.querySelectorAll(".screen-table thead th"))
+      .find(th => th.textContent.includes("年 ROCE達標"));
+    if (strict && heading) heading.textContent = `ROCE 連續達標 ≥ ${years.value} 年`;
+  }
+
+  function initializeFrameworkLayout(root) {
+    const page = root.querySelector(".framework-page");
+    const nav = page?.querySelector(":scope > .framework-section-links");
+    if (!nav || page.querySelector(":scope > .framework-content")) return nav;
+
+    // The running server may still serve the old view during a financial data scan.
+    const content = document.createElement("div");
+    content.className = "framework-content";
+    for (const child of Array.from(page.children)) {
+      if (child !== nav) content.append(child);
+    }
+    const label = document.createElement("strong");
+    label.className = "framework-chapter-label";
+    label.textContent = "本頁章節";
+    nav.prepend(label);
+    page.append(content);
+    return nav;
+  }
+
+  function scheduleChapterUpdate() {
+    if (frameworkChapters.length === 0 || chapterScrollFrame) return;
+    chapterScrollFrame = window.requestAnimationFrame(() => {
+      chapterScrollFrame = 0;
+      if (frameworkChapters.length === 0) return;
+      const chapterNav = frameworkChapters[0].link.parentElement;
+      const top = (topbar?.getBoundingClientRect().bottom || 0) +
+        (getComputedStyle(chapterNav).flexDirection === "row" ? chapterNav.offsetHeight : 0) + 40;
+      let current = frameworkChapters[0];
+      for (const chapter of frameworkChapters) {
+        if (chapter.section.getBoundingClientRect().top <= top) current = chapter;
+      }
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2)
+        current = frameworkChapters[frameworkChapters.length - 1];
+
+      for (const { link } of frameworkChapters) {
+        if (link === current.link) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+      if (chapterNav.scrollWidth > chapterNav.clientWidth) {
+        const navBounds = chapterNav.getBoundingClientRect();
+        const activeBounds = current.link.getBoundingClientRect();
+        if (activeBounds.right > navBounds.right) chapterNav.scrollLeft += activeBounds.right - navBounds.right + 8;
+        if (activeBounds.left < navBounds.left) chapterNav.scrollLeft -= navBounds.left - activeBounds.left + 8;
+      }
+    });
+  }
+
+  function updateNavigation() {
+    const path = window.location.pathname.toLowerCase().replace(/\/$/, "");
+    const section = path.startsWith("/finance") ? "/finance"
+      : path.startsWith("/stocks/") ? "/stocks/search"
+      : path.startsWith("/philosophy/alignment") ? "/philosophy/alignment"
+      : path.startsWith("/philosophy/nalandaroce") ? "/philosophy/nalandaroce"
+      : path.startsWith("/philosophy") ? "/philosophy/index"
+      : path === "" ? "/index" : path;
+    for (const link of document.querySelectorAll(".topbar > nav [data-nav-section]")) {
+      if (link.dataset.navSection.toLowerCase() === section) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+  }
+
+  function setNumeric(node, value, text, kind) {
+    if (!node) return;
+    node.textContent = text;
+    node.classList.add("numeric", `numeric-${kind}`);
+    if (value == null) node.dataset.tone = "missing";
+    else delete node.dataset.tone;
+  }
+
+  function updateChangeInput(input) {
+    const value = Number(input.value);
+    input.dataset.tone = input.value.trim() === "" || !Number.isFinite(value) ? "missing"
+      : value > 0 ? "positive" : value < 0 ? "negative" : "neutral";
   }
 
   function startScanStatusPolling(panel) {
@@ -256,11 +432,11 @@
       for (const closeCell of details.querySelectorAll("[data-annual-close]")) {
         const year = Number(closeCell.dataset.annualClose);
         const price = byYear.get(year)?.close;
-        closeCell.textContent = price == null ? "—" : formatNumber(price);
+        setNumeric(closeCell, price, price == null ? "—" : formatNumber(price), "amount");
         const peCell = details.querySelector(`[data-annual-pe="${year}"]`);
         const eps = Number(peCell?.dataset.eps);
         const pe = price > 0 && eps > 0 ? price / eps : null;
-        if (peCell) peCell.textContent = pe == null ? "—" : formatNumber(pe);
+        setNumeric(peCell, pe, pe == null ? "—" : formatNumber(pe), "rate");
       }
       details.dataset.pricesLoaded = "true";
     } catch {
@@ -287,28 +463,34 @@
         const valueNode = panel.querySelector(`[data-ma-value="${average.tradingDays}"]`);
         const statusNode = panel.querySelector(`[data-ma-status="${average.tradingDays}"]`);
         const distanceNode = panel.querySelector(`[data-ma-distance="${average.tradingDays}"]`);
-        if (valueNode) valueNode.textContent = value == null ? "—" : `${formatNumber(value)} 元`;
+        setNumeric(valueNode, value, value == null ? "—" : `${formatNumber(value)} 元`, "amount");
         if (statusNode) statusNode.textContent = value == null
           ? `尚缺 ${Math.max(0, average.tradingDays - data.dailyPriceCount)} 個交易日`
           : `最近 ${average.tradingDays} 個交易日`;
         if (distanceNode) {
           const gap = value > 0 && latestClose != null ? (latestClose - value) / value * 100 : null;
-          distanceNode.classList.toggle("tw-rise", gap > 0);
-          distanceNode.classList.toggle("tw-fall", gap < 0);
+          const rounded = gap == null ? null : Number(formatNumber(Math.abs(gap)).replace(/,/g, ""));
+          const direction = rounded === 0 ? 0 : Math.sign(gap ?? 0);
+          distanceNode.classList.add("numeric");
+          distanceNode.dataset.tone = gap == null ? "missing" : direction > 0 ? "positive" : direction < 0 ? "negative" : "neutral";
+          distanceNode.classList.toggle("tw-rise", direction > 0);
+          distanceNode.classList.toggle("tw-fall", direction < 0);
           distanceNode.textContent = gap == null ? "暫缺現價比較"
-            : `${gap >= 0 ? "▲ 現價高於均線" : "▼ 現價低於均線"} ${formatNumber(Math.abs(gap))}%`;
+            : `${direction === 0 ? "＝ 現價與均線持平" : direction > 0 ? "▲ 現價高於均線" : "▼ 現價低於均線"} ${formatNumber(Math.abs(gap))}%`;
         }
       }
 
       const annualPrices = data.annualPrices || [];
+      const peValues = [];
       for (const price of annualPrices) {
         const year = Number(price.fiscalYear);
         const peNode = document.querySelector(`${mainSelector} [data-year-pe="${year}"]`);
         const staticPeNode = document.querySelector(`${mainSelector} [data-static-pe-year="${year}"]`);
         const staticPbNode = document.querySelector(`${mainSelector} [data-static-pb-year="${year}"]`);
-        if (peNode) peNode.textContent = price.staticPe == null ? "—" : `${formatNumber(price.staticPe)}x`;
-        if (staticPeNode) staticPeNode.textContent = price.staticPe == null ? "—" : formatNumber(price.staticPe);
-        if (staticPbNode) staticPbNode.textContent = price.staticPb == null ? "—" : formatNumber(price.staticPb);
+        if (peNode && price.staticPe != null) peValues.push(price.staticPe);
+        setNumeric(peNode, price.staticPe, price.staticPe == null ? "—" : `${formatNumber(price.staticPe)}x`, "rate");
+        setNumeric(staticPeNode, price.staticPe, price.staticPe == null ? "—" : formatNumber(price.staticPe), "rate");
+        setNumeric(staticPbNode, price.staticPb, price.staticPb == null ? "—" : formatNumber(price.staticPb), "rate");
 
         const tooltip = price.close == null
           ? "年度股價參考：尚無官方收盤資料"
@@ -319,7 +501,7 @@
         }
       }
 
-      const peValues = annualPrices.map((item) => item.staticPe).filter((value) => value != null).sort((a, b) => a - b);
+      peValues.sort((a, b) => a - b);
       const medianNode = document.querySelector(`${mainSelector} [data-median-pe]`);
       if (medianNode) {
         if (peValues.length) {

@@ -1,9 +1,9 @@
-param(
+﻿param(
     [ValidateRange(1990, 2200)]
     [int]$LatestYear = ((Get-Date).Year - 1),
 
     [ValidateRange(1, 20)]
-    [int]$Years = 7,
+    [int]$Years = 10,
 
     [ValidateRange(1, 5)]
     [int]$BatchSize = 3,
@@ -58,9 +58,9 @@ catch [System.IO.IOException] {
 }
 
 try {
-$dotnet = Get-Command dotnet -ErrorAction Stop
+$dotnetPath = (Get-Command dotnet -CommandType Application -ErrorAction Stop).Path
 Write-Output "建置金融股年報補資料工具。"
-& $dotnet.Source build $projectPath -c Release -m:1 -v:minimal *> $buildLogPath
+& $dotnetPath build $projectPath -c Release -m:1 -v:minimal *> $buildLogPath
 if ($LASTEXITCODE -ne 0) {
     Get-Content -LiteralPath $buildLogPath -Tail 40
     throw "工具建置失敗，詳細輸出請查看 $buildLogPath"
@@ -77,7 +77,7 @@ $arguments = @(
     "--batch-size", $BatchSize,
     "--delay-ms", $DelayMilliseconds
 )
-& $dotnet.Source @arguments
+& $dotnetPath @arguments
 if ($LASTEXITCODE -ne 0) {
     throw "金融股年報補資料失敗，請查看 RoceTool.Web/App_Data/finance-backfill.log"
 }

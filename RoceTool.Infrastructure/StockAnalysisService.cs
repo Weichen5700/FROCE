@@ -12,6 +12,7 @@ public sealed class StockAnalysisService(
     IServiceScopeFactory? scopeFactory = null,
     ILogger<StockAnalysisService>? logger = null) : IStockAnalysisService
 {
+    private const int DefaultAnnualHistoryYears = 10;
     private static int catalogRefreshInProgress;
 
     public async Task EnsureCatalogAsync(bool force = false, CancellationToken cancellationToken = default)
@@ -166,8 +167,14 @@ public sealed class StockAnalysisService(
         string? industryName = null,
         CompanySizeBand? sizeBand = null,
         decimal? minTotalAssets = null,
+        bool requireHistoricalRoce = false,
+        int historicalYears = DefaultAnnualHistoryYears,
+        decimal minHistoricalRoce = 20m,
+        int allowedHistoricalMisses = 1,
         CancellationToken cancellationToken = default)
     {
+        historicalYears = Math.Clamp(historicalYears, 1, DefaultAnnualHistoryYears);
+        allowedHistoricalMisses = Math.Clamp(allowedHistoricalMisses, 0, historicalYears - 1);
         await EnsureCatalogAsync(cancellationToken: cancellationToken);
         var stocks = await db.Stocks.AsNoTracking()
             .Where(x => x.StatementKind == StatementKind.General && x.IsSupported)
@@ -187,15 +194,22 @@ public sealed class StockAnalysisService(
 
         foreach (var stockGroup in statements.GroupBy(x => x.StockNo))
         {
-            var statement = selectedYear is int commonYear
-                ? stockGroup.Where(x => x.FiscalYear == commonYear).GroupBy(x => x.FiscalYear).Select(ChooseSource).FirstOrDefault()
+            var annualByYear = stockGroup.GroupBy(x => x.FiscalYear)
+                .ToDictionary(x => x.Key, x => ChooseSource(x));
+            var statement = selectedYear is int commonYear && annualByYear.TryGetValue(commonYear, out var selected)
+                ? selected
                 : null;
             if (statement is null) continue;
             var roce = FinancialCalculator.CalculateRoce(statement);
             var score = ScoreEngine.Calculate(statement, template.Rules);
             if (roce.RocePercent is null || roce.CapitalEmployed is null || score.TotalScore is null) continue;
+            var historicalRoces = Enumerable.Range(0, DefaultAnnualHistoryYears)
+                .Select(offset => annualByYear.TryGetValue(statement.FiscalYear - offset, out var annual)
+                    ? FinancialCalculator.CalculateRoce(annual).RocePercent
+                    : null)
+                .ToArray();
             evaluated.Add(new EvaluatedCompany(stocks[stockGroup.Key], statement, roce.RocePercent.Value,
-                score.TotalScore.Value, score.CoveragePercent, roce.CapitalEmployed.Value));
+                score.TotalScore.Value, score.CoveragePercent, roce.CapitalEmployed.Value, historicalRoces));
         }
 
         var peerGroups = evaluated.GroupBy(x => IndustryLabel(x.Stock), StringComparer.OrdinalIgnoreCase)
@@ -205,6 +219,8 @@ public sealed class StockAnalysisService(
             x => AssignSizeBands(x.Value.Select(v => new PeerValue(v.Stock.StockNo, v.Roce, v.CapitalEmployed))),
             StringComparer.OrdinalIgnoreCase);
         var items = new List<StockScreenItem>();
+        var beforeHistoricalRoce = 0;
+        var missingHistoricalRoce = 0;
         foreach (var candidate in evaluated)
         {
             var label = IndustryLabel(candidate.Stock);
@@ -214,6 +230,14 @@ public sealed class StockAnalysisService(
             if (candidate.Roce < minRoce || candidate.Score < minScore || candidate.Coverage < minCoverage) continue;
             if (minTotalAssets is not null && (candidate.Statement.TotalAssets is null || candidate.Statement.TotalAssets < minTotalAssets.Value * 100_000m)) continue;
 
+            var periodRoces = candidate.HistoricalRoces.Take(historicalYears).ToArray();
+            var historicalObserved = periodRoces.Count(x => x.HasValue);
+            var historicalPasses = periodRoces.Count(MeetsHistoricalRoce);
+            beforeHistoricalRoce++;
+            if (historicalObserved < historicalYears) missingHistoricalRoce++;
+            if (requireHistoricalRoce &&
+                (historicalObserved != historicalYears || historicalPasses < historicalYears - allowedHistoricalMisses)) continue;
+
             var peers = peerGroups[label];
             var industryRank = peers.Count(x => x.Roce > candidate.Roce) + 1;
             var industryMedian = Median(peers.Select(x => x.Roce));
@@ -222,22 +246,35 @@ public sealed class StockAnalysisService(
             var sizeMedian = Median(sizePeers.Select(x => x.Roce));
             items.Add(new StockScreenItem(candidate.Stock, candidate.Statement, candidate.Roce, candidate.Score,
                 candidate.Coverage, industryRank, peers.Count, industryMedian, candidate.CapitalEmployed,
-                band, sizeRank, sizePeers.Count, sizeMedian));
+                band, sizeRank, sizePeers.Count, sizeMedian)
+            {
+                HistoricalRocePassCount = historicalPasses,
+                HistoricalRoceObservedCount = historicalObserved,
+                HistoricalRoceLowestPercent = periodRoces.Min(),
+                ConsecutiveRocePassYears = candidate.HistoricalRoces.TakeWhile(MeetsHistoricalRoce).Count()
+            });
         }
 
         return new StockScreenResult(
             items.OrderByDescending(x => x.Score).ThenByDescending(x => x.Roce).ToList(),
             evaluated.Count, stocks.Count, availableYears, availableIndustries)
         {
-            SelectedYear = selectedYear
+            SelectedYear = selectedYear,
+            BeforeHistoricalRoceCount = beforeHistoricalRoce,
+            MissingHistoricalRoceCount = missingHistoricalRoce
         };
+
+        bool MeetsHistoricalRoce(decimal? value) => value is decimal roce && roce >= minHistoricalRoce;
     }
 
     public async Task AddWatchlistAsync(string stockNo, CancellationToken cancellationToken = default)
     {
-        await EnsureCatalogAsync(cancellationToken: cancellationToken);
         if (!await db.Stocks.AnyAsync(x => x.StockNo == stockNo, cancellationToken))
-            throw new InvalidOperationException("找不到股票代號。");
+        {
+            await EnsureCatalogAsync(cancellationToken: cancellationToken);
+            if (!await db.Stocks.AnyAsync(x => x.StockNo == stockNo, cancellationToken))
+                throw new InvalidOperationException("找不到股票代號。");
+        }
         if (!await db.Watchlist.AnyAsync(x => x.StockNo == stockNo, cancellationToken))
         {
             var next = (await db.Watchlist.MaxAsync(x => (int?)x.SortOrder, cancellationToken) ?? 0) + 1;
@@ -264,7 +301,7 @@ public sealed class StockAnalysisService(
 
         var count = 0;
         var errors = new List<string>();
-        for (var year = DateTime.Today.Year - 1; year >= DateTime.Today.Year - 7; year--)
+        for (var year = DateTime.Today.Year - 1; year >= DateTime.Today.Year - DefaultAnnualHistoryYears; year--)
         {
             var existing = await db.FinancialStatements.FirstOrDefaultAsync(x =>
                 x.StockNo == stockNo && x.FiscalYear == year && x.IsAnnual && x.SourceKind == SourceKind.Mops,
@@ -438,7 +475,7 @@ public sealed class StockAnalysisService(
 
     private sealed record PeerValue(string StockNo, decimal Roce, decimal CapitalEmployed);
     private sealed record EvaluatedCompany(Stock Stock, FinancialStatement Statement, decimal Roce,
-        decimal Score, decimal Coverage, decimal CapitalEmployed);
+        decimal Score, decimal Coverage, decimal CapitalEmployed, IReadOnlyList<decimal?> HistoricalRoces);
 
     private async Task UpsertStatementAsync(FinancialStatement incoming, CancellationToken cancellationToken)
     {
@@ -554,7 +591,6 @@ public sealed class StockAnalysisService(
         ExternalTargetSettings settings,
         CancellationToken cancellationToken = default)
     {
-        await EnsureCatalogAsync(cancellationToken: cancellationToken);
         var targetStockNos = settings.Targets.Select(t => t.StockNo).Distinct().ToList();
         var stocks = await db.Stocks.AsNoTracking()
             .Where(x => targetStockNos.Contains(x.StockNo))
@@ -589,9 +625,10 @@ public sealed class StockAnalysisService(
                 .ThenByDescending(x => x.Period)
                 .FirstOrDefault();
 
-            var annualRoce = latestAnnual is not null ? FinancialCalculator.CalculateRoce(latestAnnual).RocePercent : null;
-            var quarterRoce = latestQuarter is not null ? FinancialCalculator.CalculateRoce(latestQuarter).RocePercent : null;
-            var score = latestAnnual is not null ? ScoreEngine.Calculate(latestAnnual, template.Rules) : null;
+            var isGeneral = stock.StatementKind == StatementKind.General;
+            var annualRoce = isGeneral && latestAnnual is not null ? FinancialCalculator.CalculateRoce(latestAnnual).RocePercent : null;
+            var quarterRoce = isGeneral && latestQuarter is not null ? FinancialCalculator.CalculateRoce(latestQuarter).RocePercent : null;
+            var score = isGeneral && latestAnnual is not null ? ScoreEngine.Calculate(latestAnnual, template.Rules) : null;
 
             var meetsRoce = annualRoce is not null && annualRoce >= settings.MinRoce;
             var meetsScore = settings.MinScore is null || (score?.TotalScore is not null && score.TotalScore >= settings.MinScore);

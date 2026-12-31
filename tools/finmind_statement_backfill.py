@@ -26,32 +26,24 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DB = ROOT / "RoceTool.Web" / "App_Data" / "roce.db"
 DEFAULT_STATE = ROOT / "RoceTool.Web" / "App_Data" / "finmind_backfill_state.json"
+WATCHLIST_STATE = DEFAULT_STATE.with_name("finmind_watchlist_backfill_state.json")
 FINMIND_URL = "https://api.finmindtrade.com/api/v4/data"
+INCOME_DATASET = "TaiwanStockFinancialStatements"
 SOURCE_KIND_FINMIND = 4
 SOURCE_NAME = "FinMind 合併補充"
+LEGACY_SOURCE_URL_PATTERN = "%dataset=FinMind+annual+fallback%"
+QUARTER_ENDS = ("03-31", "06-30", "09-30", "12-31")
 
-MONEY_FIELDS = {
-    "OperatingRevenue",
-    "OperatingIncome",
-    "InterestIncome",
-    "NetIncome",
-    "CurrentAssets",
-    "TotalAssets",
-    "CurrentLiabilities",
-    "TotalLiabilities",
-    "TotalEquity",
-    "OperatingCashFlow",
-    "CapexPpe",
-    "CapexIntangibles",
-}
-
-REQUIRED_COMPLETE_FIELDS = [
+REQUIRED_ROCE_FIELDS = (
     "OperatingIncome",
     "TotalAssets",
     "CurrentLiabilities",
+)
+REQUIRED_COMPLETE_FIELDS = (
+    *REQUIRED_ROCE_FIELDS,
     "OperatingCashFlow",
     "CapexPpe",
-]
+)
 
 STATEMENT_COLUMNS = [
     "StockNo",
@@ -85,16 +77,20 @@ def parse_args() -> argparse.Namespace:
     current_year = dt.date.today().year
     parser = argparse.ArgumentParser(description="Backfill local ROCE DB from FinMind annual statements.")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB, help="SQLite DB path.")
-    parser.add_argument("--state", type=Path, default=DEFAULT_STATE, help="State JSON path for progress.")
-    parser.add_argument("--start-year", type=int, default=current_year - 7, help="First fiscal year to backfill.")
+    parser.add_argument("--state", type=Path, help="State JSON path for progress.")
+    parser.add_argument("--start-year", type=int, default=current_year - 10, help="First fiscal year to backfill.")
     parser.add_argument("--end-year", type=int, default=current_year - 1, help="Last fiscal year to backfill.")
     parser.add_argument("--stock", action="append", help="Limit to one stock. Can be repeated.")
+    parser.add_argument("--watchlist", action="store_true", help="Limit to supported general stocks in the local watchlist.")
     parser.add_argument("--max-stocks", type=int, help="Maximum pending stocks to process this run.")
     parser.add_argument("--sleep-seconds", type=float, help="Delay after each FinMind request.")
     parser.add_argument("--token", default=os.environ.get("FINMIND_TOKEN"), help="FinMind token. Defaults to FINMIND_TOKEN.")
     parser.add_argument("--retries", type=int, default=3, help="Retries per API request.")
     parser.add_argument("--retry-sleep-seconds", type=float, default=60, help="Delay before retrying API errors.")
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.state is None:
+        args.state = WATCHLIST_STATE if args.watchlist else DEFAULT_STATE
+    return args
 
 
 def connect(db_path: Path) -> sqlite3.Connection:
@@ -132,7 +128,7 @@ def money_to_thousand(value: Decimal | None) -> str | None:
 def stock_source_url(stock_no: str, start_year: int, end_year: int) -> str:
     query = urllib.parse.urlencode(
         {
-            "dataset": "FinMind annual fallback",
+            "dataset": INCOME_DATASET,
             "data_id": stock_no,
             "start_date": f"{start_year}-01-01",
             "end_date": f"{end_year}-12-31",
@@ -213,6 +209,28 @@ def type_value(rows_by_type: dict[str, dict[str, Any]], *types: str) -> Decimal 
     return None
 
 
+def quarterly_income_rows(rows: list[dict[str, Any]]) -> dict[str, dict[str, dict[str, Any]]]:
+    periods: dict[str, dict[str, dict[str, Any]]] = {}
+    for row in rows:
+        date = str(row.get("date") or "")
+        row_type = row.get("type")
+        if len(date) == 10 and date[5:] in QUARTER_ENDS and row_type:
+            periods.setdefault(date, {})[row_type] = row
+    return periods
+
+
+def annual_income_value(
+    income_by_date: dict[str, dict[str, dict[str, Any]]], year: int, *types: str
+) -> Decimal | None:
+    total = Decimal(0)
+    for quarter_end in QUARTER_ENDS:
+        value = type_value(income_by_date.get(f"{year}-{quarter_end}", {}), *types)
+        if value is None:
+            return None
+        total += value
+    return total
+
+
 def origin_value(rows_by_type: dict[str, dict[str, Any]], includes: tuple[str, ...]) -> Decimal | None:
     for row in rows_by_type.values():
         origin = str(row.get("origin_name") or "")
@@ -231,8 +249,9 @@ def existing_by_year(conn: sqlite3.Connection, stock_no: str, start_year: int, e
         WHERE "StockNo" = ?
           AND "FiscalYear" BETWEEN ? AND ?
           AND "IsAnnual" = 1
+          AND "SourceUrl" NOT LIKE ?
         """,
-        (stock_no, start_year, end_year),
+        (stock_no, start_year, end_year, LEGACY_SOURCE_URL_PATTERN),
     ).fetchall()
     grouped: dict[int, list[sqlite3.Row]] = {}
     for row in rows:
@@ -257,9 +276,10 @@ def completed_years(conn: sqlite3.Connection, stock_no: str, start_year: int, en
         WHERE "StockNo" = ?
           AND "FiscalYear" BETWEEN ? AND ?
           AND "IsAnnual" = 1
+          AND "SourceUrl" NOT LIKE ?
           AND {where_fields}
         """,
-        (stock_no, start_year, end_year),
+        (stock_no, start_year, end_year, LEGACY_SOURCE_URL_PATTERN),
     ).fetchall()
     return {int(row["FiscalYear"]) for row in rows}
 
@@ -267,6 +287,14 @@ def completed_years(conn: sqlite3.Connection, stock_no: str, start_year: int, en
 def eligible_stocks(conn: sqlite3.Connection, args: argparse.Namespace) -> list[str]:
     if args.stock:
         return sorted({stock.strip() for stock in args.stock if stock.strip()})
+    if args.watchlist:
+        rows = conn.execute(
+            """SELECT s."StockNo"
+               FROM "Watchlist" w JOIN "Stocks" s ON s."StockNo" = w."StockNo"
+               WHERE s."StatementKind" = 0 AND s."IsSupported" = 1
+               ORDER BY w."SortOrder", w."AddedAt" """
+        ).fetchall()
+        return [str(row["StockNo"]) for row in rows]
     rows = conn.execute(
         """
         SELECT "StockNo"
@@ -296,7 +324,7 @@ def build_statement(
     year: int,
     start_year: int,
     end_year: int,
-    income_rows: dict[str, dict[str, Any]],
+    income_by_date: dict[str, dict[str, dict[str, Any]]],
     balance_rows: dict[str, dict[str, Any]],
     cash_rows: dict[str, dict[str, Any]],
     base: sqlite3.Row | None,
@@ -325,20 +353,18 @@ def build_statement(
     if values["WeightedAverageSharesSource"] is None:
         values["WeightedAverageSharesSource"] = ""
 
-    net_income = type_value(income_rows, "IncomeAfterTaxes", "IncomeFromContinuingOperations")
-    eps = type_value(income_rows, "EPS")
-
+    # FinMind income amounts are stand-alone quarters. Balance-sheet values
+    # are point-in-time and December cash flows are already year-to-date.
     finmind_values = {
-        "OperatingRevenue": money_to_thousand(type_value(income_rows, "Revenue")),
-        "OperatingIncome": money_to_thousand(type_value(income_rows, "OperatingIncome")),
-        "InterestIncome": money_to_thousand(type_value(income_rows, "InterestIncome", "InterestRevenue")),
-        "NetIncome": money_to_thousand(net_income),
+        "OperatingRevenue": money_to_thousand(annual_income_value(income_by_date, year, "Revenue")),
+        "OperatingIncome": money_to_thousand(annual_income_value(income_by_date, year, "OperatingIncome")),
+        "InterestIncome": money_to_thousand(annual_income_value(income_by_date, year, "InterestIncome", "InterestRevenue")),
+        "NetIncome": money_to_thousand(annual_income_value(income_by_date, year, "IncomeAfterTaxes")),
         "CurrentAssets": money_to_thousand(type_value(balance_rows, "CurrentAssets")),
         "TotalAssets": money_to_thousand(type_value(balance_rows, "TotalAssets")),
         "CurrentLiabilities": money_to_thousand(type_value(balance_rows, "CurrentLiabilities")),
         "TotalLiabilities": money_to_thousand(type_value(balance_rows, "Liabilities")),
         "TotalEquity": money_to_thousand(type_value(balance_rows, "Equity")),
-        "Eps": db_decimal(eps),
         "OperatingCashFlow": money_to_thousand(
             type_value(
                 cash_rows,
@@ -358,15 +384,10 @@ def build_statement(
         "CapexIntangibles": money_to_thousand(pick_intangible_capex(cash_rows)),
     }
     for field, value in finmind_values.items():
-        if value is not None:
+        if values[field] is None:
             values[field] = value
 
-    if values["WeightedAverageShares"] is None and net_income is not None and eps not in (None, Decimal("0")):
-        shares = net_income / eps
-        if shares > 0:
-            values["WeightedAverageShares"] = db_decimal(shares)
-            values["WeightedAverageSharesSource"] = "FinMind NetIncome/EPS 推估"
-
+    # Stand-alone EPS can use different share bases. Only keep a reported annual EPS.
     return values
 
 
@@ -436,9 +457,9 @@ def save_state(path: Path, payload: dict[str, Any]) -> None:
 
 
 def process_stock(conn: sqlite3.Connection, stock_no: str, args: argparse.Namespace) -> tuple[int, int]:
-    income = annual_rows(
+    income = quarterly_income_rows(
         request_dataset(
-            "TaiwanStockFinancialStatements",
+            INCOME_DATASET,
             stock_no,
             args.start_year,
             args.end_year,
@@ -446,9 +467,7 @@ def process_stock(conn: sqlite3.Connection, stock_no: str, args: argparse.Namesp
             args.sleep_seconds,
             args.retries,
             args.retry_sleep_seconds,
-        ),
-        args.start_year,
-        args.end_year,
+        )
     )
     balance = annual_rows(
         request_dataset(
@@ -488,12 +507,12 @@ def process_stock(conn: sqlite3.Connection, stock_no: str, args: argparse.Namesp
             year,
             args.start_year,
             args.end_year,
-            income.get(year, {}),
+            income,
             balance.get(year, {}),
             cash.get(year, {}),
             bases.get(year),
         )
-        if not any(statement.get(field) is not None for field in MONEY_FIELDS | {"Eps", "WeightedAverageShares"}):
+        if not all(statement[field] is not None for field in REQUIRED_ROCE_FIELDS):
             continue
         upsert_statement(conn, statement)
         upserted += 1
@@ -508,6 +527,9 @@ def main() -> int:
     args = parse_args()
     if args.start_year > args.end_year:
         print("--start-year must be <= --end-year", file=sys.stderr)
+        return 2
+    if args.watchlist and args.stock:
+        print("--watchlist and --stock cannot be combined", file=sys.stderr)
         return 2
     if args.sleep_seconds is None:
         args.sleep_seconds = 6.2 if args.token else 12.2

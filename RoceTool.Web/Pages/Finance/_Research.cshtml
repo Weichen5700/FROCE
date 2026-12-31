@@ -8,7 +8,7 @@
     };
 }
 <section id="research-summary" class="panel finance-research-summary">
-    <div class="panel-heading"><div><span class="eyebrow">BUSINESS · QUALITY · CAPITAL</span><h2>金融研究筆記</h2></div><span class="source-pill">官方證據與研究提示</span></div>
+    <div class="panel-heading"><div><span class="eyebrow">BUSINESS · QUALITY · CAPITAL</span><h2>@(profile is null ? "金融研究筆記" : $"{profile.Name} · {profile.AnnualYears} 年研究")</h2></div><span class="source-pill">官方證據與研究提示</span></div>
     @if (Model.ResearchError is string error)
     {
         <p class="finance-research-notice" role="alert">@error</p>
@@ -16,15 +16,15 @@
     else if (profile is null)
     {
         <p>本公司尚未收錄業務、獲利品質及資本研究資料。原有七年財報與配息仍在本頁；尚缺研究不表示沒有風險或可持續配息。</p>
-        <p class="hint">目前試點：富邦、國泰、玉山、元大。</p>
+        <p class="hint">目前試點：中信金、富邦、國泰、玉山、元大。</p>
     }
     else
     {
         <div class="finance-business-tags">@foreach (var business in profile.Businesses) { <span>@business</span> }</div>
         <p class="finance-business-summary">@profile.BusinessSummary</p>
         <div class="finance-research-coverage">
-            <div><span>已收錄研究期間</span><strong>@string.Join("、", profile.Periods)</strong><small>@profile.Observations.Count 筆觀察；@profile.AnnualYears 個年度</small></div>
-            <div><span>資料查核日</span><strong>@Model.ResearchVerifiedOn?.ToString("yyyy-MM-dd")</strong><small>人工核對官方資料，非即時更新</small></div>
+            <div><span>已收錄研究期間</span><strong class="numeric numeric-date">@string.Join("、", profile.Periods)</strong><small><b class="numeric numeric-count">@profile.Observations.Count</b> 筆觀察；<b class="numeric numeric-count">@profile.AnnualYears</b> 個年度</small></div>
+            <div><span>資料查核日</span><strong class="numeric numeric-date">@(Model.ResearchVerifiedOn?.ToString("yyyy-MM-dd") ?? "未知")</strong><small>人工核對官方資料，非即時更新</small></div>
             <div><span>可比性與配息能力</span><strong>仍需補齊證據</strong><small>連續八季、重編鏈、母公司可配現金未完整勾稽</small></div>
         </div>
         <div class="finance-research-prompts"><h3>接著觀察什麼</h3><ul>@foreach (var risk in profile.Risks) { <li>@risk</li> }</ul></div>
@@ -38,7 +38,7 @@
     {
         var observations = profile.ForCategory(category.Key).ToList();
         <section id="@category.Id" class="panel finance-research-panel">
-            <div class="panel-heading"><div><span class="eyebrow">SOURCE OBSERVATIONS</span><h2>@category.Title</h2></div><span class="source-pill">@observations.Count 筆官方觀察</span></div>
+            <div class="panel-heading"><div><span class="eyebrow">SOURCE OBSERVATIONS</span><h2>@category.Title</h2></div><span class="source-pill"><b class="numeric numeric-count">@observations.Count</b> 筆官方觀察</span></div>
             <p class="hint">@category.Intro</p>
             @if (category.Key == "capital")
             {
@@ -51,7 +51,7 @@
                 var periods = observations.OrderByDescending(x => x.Period).Select(x => x.Period).Distinct().ToList();
                 <div class="table-wrap finance-research-table" tabindex="0" role="region" aria-label="@(category.Title + "官方數據與來源")">
                     <table>
-                        <thead><tr><th scope="col">指標／個體與簡易意義</th>@foreach (var period in periods) { <th scope="col">@period</th> }</tr></thead>
+                        <thead><tr><th scope="col">指標／個體與簡易意義</th>@foreach (var period in periods) { <th scope="col" class="numeric numeric-date">@period</th> }</tr></thead>
                         <tbody>
                         @foreach (var group in observations.GroupBy(x => new { x.Metric, x.Entity, x.Unit }))
                         {
@@ -62,19 +62,19 @@
                                 @foreach (var period in periods)
                                 {
                                     <td class="finance-observation-value">
-                                    <span class="finance-observation-period">@period</span>
+                                    <span class="finance-observation-period numeric numeric-date">@period</span>
                                     @if (!group.Any(x => x.Period == period)) { <span class="finance-missing">未收錄此期</span> }
                                     @foreach (var observation in group.Where(x => x.Period == period))
                                     {
                                         <div class="finance-observation-entry">
-                                            <strong>@(observation.Value?.ToString("#,##0.####") ?? "未量化")</strong>
+                                            <strong class="numeric @(observation.Unit is "%" or "bp" or "倍" or "個百分點" ? "numeric-rate" : "numeric-amount")" data-tone="@(observation.Value is null ? "missing" : null)">@(observation.Value?.ToString("#,##0.####") ?? "未量化")</strong>
                                             <small>@observation.Basis</small><small>@observation.AccountingRegime</small>
                                             @if (!string.IsNullOrWhiteSpace(observation.Caveat)) { <p class="finance-observation-caveat">@observation.Caveat</p> }
                                             <a href="@observation.SourceUrl" target="_blank" rel="noopener noreferrer">官方來源 @observation.SourcePage ↗</a>
                                             <details class="finance-observation-source"><summary>日期與文件版本</summary>
                                                 <small>@observation.SourceName</small>
-                                                <small>@(observation.DateBasis == "sourceDate" ? "文件基準日" : observation.DateBasis == "unknown" ? "基準日未知" : "資料截至") @observation.AsOfDate?.ToString("yyyy-MM-dd")</small>
-                                                <small>公布：@(observation.PublishedOn?.ToString("yyyy-MM-dd") ?? "未知")</small><small>查核：@Model.ResearchVerifiedOn?.ToString("yyyy-MM-dd")</small>
+                                                <small>@(observation.DateBasis == "sourceDate" ? "文件基準日" : observation.DateBasis == "unknown" ? "基準日" : "資料截至") <span class="numeric numeric-date">@(observation.AsOfDate?.ToString("yyyy-MM-dd") ?? "未知")</span></small>
+                                                <small>公布：<span class="numeric numeric-date">@(observation.PublishedOn?.ToString("yyyy-MM-dd") ?? "未知")</span></small><small>查核：<span class="numeric numeric-date">@(Model.ResearchVerifiedOn?.ToString("yyyy-MM-dd") ?? "未知")</span></small>
                                                 <small>版本：@observation.SourceVersion</small>
                                             </details>
                                         </div>
@@ -95,9 +95,9 @@
                     <div class="finance-earnings-bridge">
                         <h3>@bridge.Period · @bridge.Entity 獲利橋接</h3>
                         <div class="finance-bridge-equation">
-                            <div><span>報表本期淨利</span><strong>@bridge.ReportedProfit.ToString("N2")</strong></div><b aria-hidden="true">＋</b>
-                            <div><span>@bridge.AdjustmentLabel</span><strong>@bridge.Adjustment.ToString("N2")</strong></div><b aria-hidden="true">＝</b>
-                            <div><span>@bridge.ResultLabel</span><strong>@bridge.Result.ToString("N2")</strong></div>
+                            <div><span>報表本期淨利</span><strong class="numeric numeric-amount">@bridge.ReportedProfit.ToString("N2")</strong></div><b aria-hidden="true">＋</b>
+                            <div><span>@bridge.AdjustmentLabel</span><strong class="numeric" data-tone="@NumberPresentation.Tone(bridge.Adjustment, "N2")">@bridge.Adjustment.ToString("N2")</strong></div><b aria-hidden="true">＝</b>
+                            <div><span>@bridge.ResultLabel</span><strong class="numeric numeric-amount">@bridge.Result.ToString("N2")</strong></div>
                         </div>
                         <p class="source-note">單位：@bridge.Unit；@bridge.Basis；@bridge.AccountingRegime。@bridge.Caveat</p>
                         <p class="source-note"><a href="@bridge.SourceUrl" target="_blank" rel="noopener noreferrer">@bridge.SourceName @bridge.SourcePage ↗</a>；資料截至 @bridge.AsOfDate.ToString("yyyy-MM-dd")，公布 @(bridge.PublishedOn?.ToString("yyyy-MM-dd") ?? "未知")。</p>

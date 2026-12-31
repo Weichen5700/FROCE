@@ -270,10 +270,18 @@ public sealed class StockAnalysis
 
 public sealed record RefreshResult(bool Success, string Message, int AnnualRecords = 0);
 public sealed record CsvImportPreview(IReadOnlyList<FinancialStatement> Rows, IReadOnlyList<string> Errors);
-public sealed record StockScreenItem(Stock Stock, FinancialStatement Statement, decimal Roce, decimal Score, decimal CoveragePercent, int IndustryRoceRank, int IndustrySampleSize, decimal IndustryMedianRoce, decimal CapitalEmployed, CompanySizeBand SizeBand, int SizeRoceRank, int SizeSampleSize, decimal SizeMedianRoce);
+public sealed record StockScreenItem(Stock Stock, FinancialStatement Statement, decimal Roce, decimal Score, decimal CoveragePercent, int IndustryRoceRank, int IndustrySampleSize, decimal IndustryMedianRoce, decimal CapitalEmployed, CompanySizeBand SizeBand, int SizeRoceRank, int SizeSampleSize, decimal SizeMedianRoce)
+{
+    public int HistoricalRocePassCount { get; init; }
+    public int HistoricalRoceObservedCount { get; init; }
+    public decimal? HistoricalRoceLowestPercent { get; init; }
+    public int ConsecutiveRocePassYears { get; init; }
+}
 public sealed record StockScreenResult(IReadOnlyList<StockScreenItem> Items, int AnalyzedStocks, int EligibleStocks, IReadOnlyList<int> AvailableYears, IReadOnlyList<string> AvailableIndustries)
 {
     public int? SelectedYear { get; init; }
+    public int BeforeHistoricalRoceCount { get; init; }
+    public int MissingHistoricalRoceCount { get; init; }
 }
 
 public sealed class ExternalTarget
